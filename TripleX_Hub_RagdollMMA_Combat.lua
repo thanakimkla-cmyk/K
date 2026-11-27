@@ -1,7 +1,8 @@
 --[[
-    TripleX Hub | Ragdoll MMA (เกม "Combat" PlaceId 100580661895757) | Delta iOS  (v41)
+    TripleX Hub | Ragdoll MMA (เกม "Combat" PlaceId 100580661895757) | Delta iOS  (v41.1)
     UI = MacUI (v35 สไตล์ Mac · ธีมไล่สีเลือกได้ · แท็บแยกตามระบบ) · AstraUI เป็นตัวสำรอง
 
+    v41.1: หน้าโหลดไม่ขึ้นเลยใน v41 = Enum.FontWeight.Black ไม่มีใน Roblox (error ทั้งฟังก์ชันสร้างหน้าโหลด) → Heavy · ค้างรวม ~2.5 วิ
     v41: ผลเทส v40 + Spy.txt 2026-11-27 (ชนะ KO ยก 3 · HEAD KICK)
          บั๊กใหญ่: AF / X / loadGameData / RunService เป็น local ในบล็อก do ที่จบก่อนบล็อก 5b → 5b เห็นเป็น nil
            = แจ้ง "บล็อกต่อสู้ใหม่ล้มเหลว: ...:8598: attempt to index nil with 'ws'" · หลบแบบเกมเรียก X.realSlip ไม่ได้ (หลบไม่เคยทำงาน · log ไม่มี Slip ของเราเลย)
@@ -426,8 +427,9 @@ do
     local target, shown, t0, finished = 0.02, 0, 0, false
     -- v38: หน้าโหลดค้างอย่างน้อย MIN_TIME วินาที (แถบวิ่งตามเวลานี้แม้สคริปต์เสร็จเร็วกว่า)
     --      ถึง 100% แล้วค้างสถานะ "พร้อม" อีก READY_HOLD วินาที จบแล้วค่อยปล่อยไปหน้าต่างหลัก (onRelease)
-    local MIN_TIME = 2.0
-    local READY_HOLD = 0.6
+    -- v41.1: ผู้ใช้ขอให้หน้าโหลดค้างราว 2.5 วิก่อนไปหน้าต่างหลัก: แถบ 1.2 + ไล่ถึง 100% ~0.3 + พร้อม 0.5 + ปิด 0.55 ≈ 2.5 วิ
+    local MIN_TIME = 1.2
+    local READY_HOLD = 0.35
     local steps = {}
     local fading = false
     local released, releaseCb = false, nil
@@ -809,7 +811,7 @@ do
             -- ตรา READY (ซ่อนไว้ · ตอนเสร็จกระแทกลงกลางโลโก้)
             local stamp = lbl(stage, { Text = "READY", TextSize = 30, W = "bold", TextColor3 = white, TextTransparency = 1, TextStrokeColor3 = tA, TextStrokeTransparency = 1,
                 AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(160, 40), Rotation = -8, ZIndex = 9 })
-            engFont(stamp, Enum.FontWeight.Black)
+            engFont(stamp, Enum.FontWeight.Heavy) -- v41.1: เดิม FontWeight.Black (ไม่มีใน Roblox) → error ทั้งหน้าโหลด
             local stampScale = mk("UIScale", { Scale = 2.4 }, stamp)
 
             -- แสงวาบตอนโหลดเสร็จ
