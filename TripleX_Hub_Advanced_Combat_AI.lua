@@ -1518,6 +1518,7 @@ local function TXCore(ctx)
         if ctx.setBlock then pcall(ctx.setBlock, false) end
         if notify then pcall(notify, "Error", "AI Core", "หยุดทั้งหมด: " .. CIC.stopWhy, 10) end
     end
+    X.coreLog = log -- v44b: เกตเริ่ม/จบยก (ฝั่งระบบต่อสู้) เขียนลง Debug Console ของ Core
     local function fail(where, err)
         CIC.err += 1
         CIC.lastErr = where .. ": " .. tostring(err)
@@ -1941,6 +1942,19 @@ local function TXCore(ctx)
     -- Anti-Stun Recovery (08) + ตัวคุมคำสั่งกลาง (Action Manager)
     ----------------------------------------------------------------
     function CIC.recoveryTick()
+        -- Phase Trace: จดทุกครั้งที่ MatchState / Phase ของแมตช์เปลี่ยน (ใช้ดูว่าเกมเริ่ม-จบยกด้วยค่าอะไร · คัดลอกได้จาก Debug Console)
+        local ms = player:GetAttribute("MatchState")
+        if ms ~= CIC.lastMs then
+            log("MatchState: " .. tostring(CIC.lastMs) .. " → " .. tostring(ms))
+            CIC.lastMs = ms
+        end
+        local bout, phase = X.myBout()
+        local pk = bout and (bout.Name .. " / " .. tostring(phase)) or "ไม่พบแมตช์ของเรา"
+        if pk ~= CIC.lastPh then
+            local pe = bout and bout:GetAttribute("PhaseEnd")
+            log(("Bout: %s → %s%s"):format(tostring(CIC.lastPh), pk, type(pe) == "number" and (" (PhaseEnd อีก %.1f วิ)"):format(pe - workspace:GetServerTimeNow()) or ""))
+            CIC.lastPh = pk
+        end
         local me = player.Character
         if not me then return end
         local st, t, R = fightState(me), os.clock(), CIC.rec
@@ -2109,6 +2123,7 @@ local function TXCore(ctx)
     applyCfg()
     ctx.cleanups[#ctx.cleanups + 1] = function()
         X.v33Incoming, X.v33OurHit, X.scoreDef = orig.inc, orig.hit, orig.score
+        X.coreLog = nil
         for _, k in ipairs({ "coreHold", "coreTarget", "pressureHold", "guardPrefer", "weakBias", "patternAdapt", "counterChain", "finisherPick",
             "comboWeight", "dodgeDir", "enemyStyle" }) do X[k] = nil end
     end
@@ -2171,6 +2186,7 @@ local function TXCore(ctx)
             ("ถือครองคำสั่ง: %s"):format(CIC.stopped and "หยุดฉุกเฉิน" or t < CIC.lockUntil and CIC.lockWhy or t < (AF.evadeUntil or 0) and "ถอยหลบ" or cb.busy and "กำลังออกท่า" or "ว่าง"),
             ("Slip พร้อม: %s · ท่าถัดไปใน %.2fs · ถอยหลบเหลือ %.2fs"):format(slipReady == nil and "Unknown" or (slipReady and "ใช่" or "ยังไม่พร้อม"),
                 math.max(0, (AF.nextAt or 0) - t), math.max(0, (AF.evadeUntil or 0) - t)),
+            ("เกตยก: %s · เหตุการณ์ล่าสุด: %s"):format(select(2, X.roundGate()) or "ปล่อยให้เดิน/ตีได้", AF.rg and AF.rg.last or "-"),
             "ป้องกันคำสั่งซ้อน: ใช้ตัวกั้นเดิมของระบบ (cb.busy / readyAt / nextAt / evadeUntil) + Core hold",
         }, "\n")
     end
@@ -2254,6 +2270,8 @@ local function TXCore(ctx)
     tog(s1, "cic-press-on", "เปิด Auto Pressure", "คุมระยะเข้าหาเป้า: ถึงระยะที่ตั้งแล้วหยุดเดินเข้า รอท่า/ขยับข้าง (ไม่ดันเข้าไปโดยไม่จำเป็น) · คุมระยะนานเกิน 1.2 วิ แล้วยังไม่มีท่าถึง = ดันเข้า",
         function() return cfg.pressure.on end, function(v) cfg.pressure.on = v end)
     sld(s1, "cic-press-dist", "Engagement Distance (stud)", "ระยะราก-ราก ที่หยุดเดินเข้า · uncalibrated", 2, 10, 0.25, function() return cfg.pressure.dist end, function(v) cfg.pressure.dist = v end)
+    sld(s1, "cic-start-hold", "หน่วงเริ่มยก (วินาที หลังเกมวางตัวเข้ามุม)", "ไม่เดินออกจากมุม/ไม่ตี จนครบเวลา · จบยก (FightMode(false) ของเกม) = นั่งพักไม่เดิน · 5 = ตามที่ผู้ใช้บอก ไม่ได้วัดจากล็อก", 0, 10, 0.5,
+        function() return cb.startHold end, function(v) cb.startHold = v end)
     sld(s1, "cic-press-speed", "Movement Speed (WalkSpeed)", "ตัวเดียวกับสไลเดอร์ WalkSpeed ในหน้า ต่อสู้ › หลัก", 8, 30, 0.5, function() return cb.walkSpeed end, function(v) cb.walkSpeed = v end)
     s1:Dropdown({ Id = "cic-press-mode", Name = "Pressure Mode", Options = { "คุมระยะ", "สมดุล", "รุกหนัก" }, Default = cfg.pressure.mode, Callback = function(c) cfg.pressure.mode = c end })
     tog(s1, "cic-walk-on", "สุ่มสไตล์การเดิน (วง/ซิกแซก/เข้า-ออก/ตัดมุม/จังหวะสั้น)", "เปลี่ยนทุก 1.2-3.5 วิ ตามระยะ/สไตล์ศัตรู/สตามินา",
@@ -5956,6 +5974,47 @@ function X.myBout()
     return nil
 end
 
+-- v44b: เกตเริ่มยก/จบยก · ที่มา Spy 2026-11-27 (2 ยก): FightMode(false) ที่เกมส่งตอนจบยก (166.01 / 302.15) → Bout.Event("place", CFrame) วางตัวยกใหม่ (181.18)
+--   → FightMode(true) (182.06) · ตัวละครนั่งนิ่งที่ตำแหน่งเดียวกับ place หลังจบยก (ScreenPos ซ้ำ 4012.94, 5.59, 4000.05)
+--   ไม่เดิน/ไม่ตี: (1) MatchState ไม่ใช่ว่าง/Fighting (2) จบยกแล้ว (FightMode(false) ของเกม) จนกว่าจะมี place ใหม่ (3) นับถอยหลัง cb.startHold วิ หลัง place
+--   ยังป้องกัน/หลบได้ตามปกติ (เกตนี้กั้นเฉพาะ fightStep = เดิน/ตี) · ไม่เคยเห็น Attribute Phase ในล็อก → เกต Phase เดิมยังอยู่ · เวลา 5 วิ = ที่ผู้ใช้บอก ไม่ได้วัดจากล็อก
+AF.rg = AF.rg or { placeAt = 0, over = false, last = "-" }
+cb.startHold = cb.startHold or 5.0
+X.BLOCK_STATES = { Searching = true, Found = true, Teleporting = true, Waiting = true, Loading = true, Arena = true, Prep = true, PostFight = true, Returning = true }
+function X.rgLog(msg)
+    AF.rg.last = ("%s %s"):format(os.date("%H:%M:%S"), msg)
+    if X.coreLog then pcall(X.coreLog, "[round] " .. msg) end
+end
+function X.roundGate()
+    local ms = player:GetAttribute("MatchState")
+    if type(ms) == "string" and X.BLOCK_STATES[ms] then return true, "MatchState = " .. ms .. " (ยังไม่ใช่ช่วงชก)" end
+    if AF.rg.over then return true, "จบยก → นั่งพักตามเกม (รอวางตัวยกใหม่)" end
+    local left = AF.rg.placeAt + (cb.startHold or 5) - os.clock()
+    if left > 0 then return true, ("นับถอยหลังเริ่มยก · เหลือ %.1f วิ (ยังไม่เดินออกจากมุม)"):format(left) end
+    return false
+end
+task.spawn(function()
+    local ev
+    while alive and not ev do
+        local cf = ReplicatedStorage:FindFirstChild("Combat")
+        local bf = cf and cf:FindFirstChild("Bout")
+        ev = bf and bf:FindFirstChild("Event")
+        if not ev then task.wait(2) end
+    end
+    if ev and ev:IsA("RemoteEvent") then
+        track(ev.OnClientEvent:Connect(function(kind)
+            if kind == "place" then
+                AF.rg.placeAt, AF.rg.over = os.clock(), false
+                AF.fmSent = false -- จบยกเกมปิด FightMode เอง → ส่งเปิดใหม่หลังนับถอยหลัง (ผ่าน fightStep)
+                X.setMove(nil)
+                X.rgLog(("place → เริ่มนับ %.1f วิ"):format(cb.startHold or 5))
+            end
+        end))
+    else
+        X.rgLog("ไม่พบ Combat.Bout.Event เป็น RemoteEvent → เกตเริ่มยกจากเหตุการณ์ place ใช้ไม่ได้ (ยังมีเกต MatchState/Phase)")
+    end
+end)
+
 function X.boutOpponent()
     local f, ph, opp = X.myBout()
     if not f or ph == "Idle" or type(opp) ~= "number" or opp <= 0 then return nil, f, ph end
@@ -8306,6 +8365,15 @@ local function fightStep()
         end
     end
     if now < (AF.evadeUntil or 0) then cb.status = AF.evadeWhy or "ถอยหลบ" return end
+    if cb.phaseGate then -- v44b: เกตนับถอยหลังเริ่มยก / จบยก / MatchState (ป้องกัน-หลบยังทำงานแยกจากตรงนี้)
+        local hold, why = X.roundGate()
+        if hold then
+            X.setMove(nil)
+            cb.status = why
+            AF.report = why
+            return
+        end
+    end
     if X.coreHold and X.coreHold() then return end -- v44: AI Core · กำลัง Recovery/หยุดฉุกเฉิน = ไม่สั่งเดิน/ตี (ลำดับ: ปลอดภัย > หลบ > ฟื้นตัว > สวน > ตี > เดิน)
     if AF.pinned and cb.groundEscape then X.setMove(nil) return end -- ตัวดันจอยบนพื้นจัดการ (X.groundTick)
     -- v35: เราอยู่บนพื้นฝั่งบน → ต่อยลงเป็นจังหวะ (log: ตัวเลือกท่าใช้ระยะแบบยืน → ไม่ออกท่า 16 วิ) ไม่เช็กระยะแบบยืน
@@ -8779,6 +8847,15 @@ X.GUARD_PART = { UpperTorso = true, LowerTorso = true, LeftUpperArm = true, Left
 
 function X.modOut(remote, a)
     local n = remote.Name
+    -- v44b: FightMode(false) ที่เกมส่งเอง = จบยก (เราส่งแต่ true เท่านั้น) → หยุดเดิน/ตีจนกว่าจะมี place ของยกใหม่
+    if n == "FightMode" then
+        if a[1] == false and cb.phaseGate and not AF.rg.over then
+            AF.rg.over = true
+            X.setMove(nil)
+            X.rgLog("FightMode(false) จากเกม → จบยก หยุดเดิน/ตี")
+        end
+        return nil
+    end
     -- v43: ช่วงหลังเราช็อต/ช็อตติด → ทิ้ง Grapple("release") ที่ FighterController ส่งเอง (Spy: ช็อตติด 11 ครั้ง release ตาม 0.01 วิทุกครั้ง)
     if n == "Grapple" and a[1] == "release" and cb.shotKeep then
         local now = os.clock()
