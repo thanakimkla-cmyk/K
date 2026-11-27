@@ -1,7 +1,16 @@
 --[[
-    TripleX Hub | Ragdoll MMA (เกม "Combat" PlaceId 100580661895757) | Delta iOS  (v42)
+    TripleX Hub | Ragdoll MMA (เกม "Combat" PlaceId 100580661895757) | Delta iOS  (v43)
     UI = MacUI (v35 สไตล์ Mac · ธีมไล่สีเลือกได้ · แท็บแยกตามระบบ) · AstraUI เป็นตัวสำรอง
 
+    v43: จาก Spy.txt 3v3 + SubCapture (2026-11-27)
+         ช็อตติดแล้วหลุดทุกครั้ง: shotHit/countershot ของเรา 11 ครั้ง → FighterController ส่ง Grapple("release") ตามใน 0.01 วิทุกครั้ง
+           (เราช็อตผ่าน remote เอง ตัวเกมไม่เห็นปุ่มค้าง เลยปล่อย) = ไม่เคยทุ่มลง → ไม่เคยได้ขึ้นหลัง → ไม่เคยมีจังหวะล็อกคอ
+           → ช่วงหลังเราช็อต ทิ้ง release อัตโนมัติของเกม + ดัน drive เข้าหาเป้าจนทุ่ม (takedown/slam) หรือครบเวลา (ทดลอง)
+         ล็อกคอ: บทบาท "เราล็อก" อ่านจาก remote Grapple("ground", บน, ล่าง, "sub", "top") ก่อน (เดิมพึ่ง Ground.linked อย่างเดียว อ่านไม่ได้ = ไล่แถบผิดทาง)
+           ส่ง subMove ซ้ำทุก 0.3 วิ · บันทึกแถบทุก 0.1 วิ → SubLog_<เวลา>.txt · บันทึกจับ/ทุ่ม/ล็อก → GrappleTrace.txt
+         กล้อง: เลิกล็อกกล้องที่หัวศัตรูทุกเฟรม / หันกล้อง / เงยกล้อง (ค่าเริ่มต้นปิด) → ใช้ล็อกเป้า T ของเกมเอง
+           กด T เฉพาะตอนยังไม่ได้ล็อก (Attribute LockedOn ว่าง · เดิมกดทุก 3 วิ อาจปลด/สลับเป้า) · AI ตีคนที่เกมล็อกอยู่ (กล้อง/จุดเล็งตรงกัน)
+         ยังไม่เคยรันในเกมจริง
     v42: ดีไซน์ใหม่ "Eclipse" ขาวดำ (ผู้ใช้เลือกจากหน้าตัวอย่าง 2026-11-27) · ตัดธีมสี 7 แบบ เหลือ Eclipse อย่างเดียว
          หน้าโหลด: การ์ดดำ · เงาดำเลื่อนเผยโลโก้ · รังสีหมุน · TRIPLEX ถอดรหัส · แถบเส้นเดียวขีดทุก 10% · แผ่นขาว READY · หุบแบบทีวี · รวม ~2.5 วิ
          ปุ่มลอย Eclipse Bezel (ขีดหน้าปัด 24 ขีด + เสี้ยวแสง · เปิดหน้าต่าง = วงเต็ม) · หน้าต่าง: ขอบดาวหาง + มุมกรอบ · เปิด/ปิดพุ่งจาก/กลับเข้าปุ่มลอย + ม่าน
@@ -130,7 +139,7 @@
     ยังไม่เคยรันในเกมจริง ไฟล์ที่เขียนอยู่ในโฟลเดอร์ TripleX_CombatGame ของ executor
 ]]
 
-print("[TripleX CG] v42: ไฟล์ถูกรัน (บรรทัดแรกสุด)")
+print("[TripleX CG] v43: ไฟล์ถูกรัน (บรรทัดแรกสุด)")
 
 local function __txPick()
     local cands = {}
@@ -588,7 +597,7 @@ do
             -- แถวบน: ป้าย + Ping/FPS จริง
             local dot = mk("Frame", { Size = UDim2.fromOffset(6, 6), Position = UDim2.fromOffset(20, 19), BackgroundColor3 = PAPER, BorderSizePixel = 0, ZIndex = 3 }, stage)
             corner(dot, UDim.new(0.5, 0))
-            local tag = lbl(stage, { Text = "TRIPLEX / LOADER · v42", TextSize = 10, TextColor3 = ASH, TextXAlignment = Enum.TextXAlignment.Left,
+            local tag = lbl(stage, { Text = "TRIPLEX / LOADER · v43", TextSize = 10, TextColor3 = ASH, TextXAlignment = Enum.TextXAlignment.Left,
                 Position = UDim2.fromOffset(32, 14), Size = UDim2.fromOffset(180, 16), ZIndex = 3 })
             monoFont(tag, Enum.FontWeight.Medium)
             local hud = lbl(stage, { Text = "PING --  FPS --", TextSize = 10, TextColor3 = ASH, TextXAlignment = Enum.TextXAlignment.Right,
@@ -703,7 +712,7 @@ do
                 end)
                 discScale.Scale = 1.15
                 TS:Create(discScale, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-                tag.Text = "TRIPLEX / READY · v42"
+                tag.Text = "TRIPLEX / READY · v43"
             end
 
             -- ทางออก: หุบเป็นเส้นแนวนอน (ทีวีปิด) แล้วเส้นหดหาย
@@ -4421,7 +4430,7 @@ cb = {
     chase = 40,            -- รัศมีหาเป้า (v5 ใช้ 18 = LockOnRange ทำให้เป้าที่ยืนไกลไม่ถูกเดินเข้าหา)
     blockGap = 3,          -- กันเมื่อท่าที่เล็งมา "ถึงตัวเรา" หรือขาดไม่เกินค่านี้ (stud)
     interval = 0.15, delayAdj = 0,
-    approach = true, face = true, saveStamina = true, autoFightMode = true, autoLock = true, hud = false, -- v21: กด T ล็อกเป้าเปิด (ผู้ใช้สั่ง)
+    approach = true, face = false, saveStamina = true, autoFightMode = true, autoLock = true, hud = false, -- v43: ไม่หันกล้องเอง (ผู้ใช้สั่ง) · T ล็อกเป้าของเกมเปิด
     -- v6: เตะ / ป้องกัน / เค้าเตอร์ / จับล็อก / สตามินา / การเดิน
     kickShare = 0.4,       -- โอกาสเลือกเตะเมื่อทั้งหมัดและเตะถึง
     highKick = 0.4,        -- สัดส่วนเตะสูง (ไม่กดตัวปรับ = เตะหัว)
@@ -4452,7 +4461,7 @@ cb = {
     remQuality = 0.99,     -- log: quality สูงสุดที่เกมส่งเอง 0.996
     noBotHit = true,       -- v32: เปิด (ผู้ใช้สั่งเปิดทั้งหมด) · ไม่ส่ง AIStruck (client ของเรารายงานว่าบอทตีโดนเรา) · ทดลอง
     -- v12: ใช้ได้กับทุกเป้า (ไม่แก้ค่า remote)
-    aimPitch = true,       -- เงยกล้องเล็งชิ้นส่วนเป้าจริง (log: จุดเล็งอยู่ระดับลำตัวเพราะกล้องไม่เงย)
+    aimPitch = false,      -- v43: ปิด (ผู้ใช้สั่งเลิกยุ่งกล้อง) · จุดเล็งหัวยังได้จาก hook ScreenPos/Strike
     blockKey = true,       -- กันด้วยปุ่มบล็อกจริงของเกม (เกมตั้งสถานะกันในเครื่องเราทันที) สำรองด้วย remote
     rhythmOn = true,       -- จำจังหวะการออกท่าของศัตรู → ไม่เริ่มท่าช้าที่จะโดนตัดกลางทาง ยกการ์ดรอแทน
     sweetOn = true,        -- ออกท่าที่ระยะปลายแขน/ขา (แรงสุด) · ประชิดเกินสำหรับหมัดตรง/เตะ = ไม่ออก ถอยหรือใช้ฮุก/อัปเปอร์/เข่า
@@ -4469,7 +4478,9 @@ cb = {
     groundPass = true, passEvery = 3.5,  -- v35: บนการ์ด/ฮาล์ฟ → ค้าง S ผ่านการ์ดทุก 3.5 วิ
     aggroOn = true, aggroBelow = 0.3, -- v33: สตามินาศัตรู < 30% → บุกไม่ยั้ง (ยังกัน/หลบ)
     antiGrab = true,       -- v33: ศัตรูช็อต/กอดเข้ามา → Shove (sprawl) ตอนท่าถึง + ถอย
-    camLock = true,        -- v33: ล็อกกล้องที่หัวศัตรู (เฉพาะตอนออโต้ต่อสู้เปิด)
+    camLock = false,       -- v43: ปิด (ผู้ใช้สั่ง: กล้องแบบเดิมของเกม)
+    shotKeep = true,       -- v43: ช็อตติดแล้วไม่ปล่อย (ทิ้ง release อัตโนมัติของเกม) + ดันทุ่ม · ทดลอง
+    shotKeepTime = 2.5,    -- v43: ดันทุ่มนานสุดกี่วิ ก่อนปล่อยเอง (uncalibrated · ศัตรูทุ่มเรา got→takedown 1.6-1.9 วิ จาก Spy)
     readOn = true,         -- v33: จำแพทเทิร์นท่าศัตรู ทายท่าถัดไป แล้วกัน/ถอยล่วงหน้า
     macroOn = true,        -- v33: บันทึกคอมโบที่เข้าจริง แล้วใช้ซ้ำตอนเปิดคอมโบ
     cancelOn = false,      -- v33: ตัดช่วงดึงท่ากลับเมื่อหมัดเข้า (ทดลอง)
@@ -5053,6 +5064,24 @@ function X.groundRelease()
     if (AF.subDir or 0) ~= 0 and X.groundSubMove then X.groundSubMove(0) end
 end
 
+-- v43: บันทึกเหตุการณ์ จับ/ทุ่ม/ล็อก ของเรา (remote ที่สคริปต์ยิงเองไม่ขึ้นใน Spy.txt) → GrappleTrace.txt ทุก 5 วิเมื่อมีของใหม่
+function X.trace(msg)
+    AF.traceL = AF.traceL or {}
+    local L = AF.traceL
+    L[#L + 1] = ("[%s] %s"):format(os.date("%H:%M:%S"), tostring(msg))
+    if #L > 400 then table.remove(L, 1) end
+    AF.traceDirty = true
+end
+task.spawn(function()
+    while alive do
+        task.wait(5)
+        if AF.traceDirty and AF.traceL then
+            AF.traceDirty = false
+            pcall(writeOut, "GrappleTrace.txt", "# TripleX GrappleTrace (v43) · จับ/ทุ่ม/ล็อก ของเรา\n" .. table.concat(AF.traceL, "\n"))
+        end
+    end
+end)
+
 -- v21: ตัวเก็บข้อมูลตอนมีท่าล็อกบนพื้น (Grapple("ground", A, B, "sub", ...)) → SubCapture_<เวลา>.txt
 --   เก็บ GUI ที่มองเห็น (ตำแหน่ง/ขนาด/ข้อความ) + Attribute ของทั้งสองฝั่ง 3 ครั้ง ใช้หาว่าแถบ/marker ของมินิเกมล็อกอ่านค่าจากไหน
 function X.subSnapshot(tag, a, b)
@@ -5109,9 +5138,23 @@ function X.subCapture(a, b, c, d)
 end
 
 function X.onGrapple(cmd, a, b, c, d)
-    if cmd ~= "ground" then return end
-    if c == "sub" then pcall(X.subCapture, a, b, c, d) end
+    if cmd ~= "ground" then
+        if X.shotEvent then pcall(X.shotEvent, cmd, a, b, c, d) end
+        return
+    end
     local me = player.Character
+    if c == "sub" then
+        pcall(X.subCapture, a, b, c, d)
+        -- v43: Grapple("ground", คนบน, คนล่าง, "sub", "top"/"bottom") = ใครเป็นคนล็อก → บทบาทของเราแน่นอน (ไม่พึ่ง Ground.linked)
+        if me and (a == me or b == me) then
+            AF.subRole = (d == "top" and a == me) or (d == "bottom" and b == me)
+            AF.subRoleT = os.clock()
+            if X.trace then X.trace(("ท่าล็อกเริ่ม: %s (คนล็อก = %s)"):format(AF.subRole and "เราล็อกเขา" or "เขาล็อกเรา", tostring(d))) end
+        end
+    end
+    if typeof(a) == "Instance" and a == me and typeof(b) == "Instance" and X.trace and c ~= "sub" then
+        X.trace(("พื้น: เราอยู่บน %s · %s %s"):format(b.Name, tostring(c), tostring(d or "")))
+    end
     if c == "over" or d == "leave" or d == "gone" then
         if AF.pinned and (a == me or b == me) then AF.pinned = nil X.groundRelease() end
         return
@@ -5260,10 +5303,36 @@ end
 --   ช่วงเตรียม Sub.Set วิแรก (2.8 ใน Config) ยังไม่ขยับ · เราเป็นคนล็อก = (GroundSubBy == "top") == (เราอยู่บน)
 --   คนล็อก: "KEEP YOUR BAR OVER HIS" → ไล่แถบไปทับ · คนโดนล็อก: "KEEP YOUR BAR OUT FROM UNDER HIS" → หนีออกจากใต้แถบเขา
 function X.groundSubMove(d)
-    if AF.subDir ~= d then
+    -- v43: ส่งซ้ำทุก 0.3 วิ แม้ค่าเดิม (เดิมส่งเฉพาะตอนเปลี่ยน · หลุด 1 ครั้ง = แถบค้างทั้งเกม)
+    local now = os.clock()
+    if AF.subDir ~= d or (d ~= 0 and now - (AF.subSentAt or 0) > 0.3) then
         AF.subDir = d
+        AF.subSentAt = now
         X.groundRaw("ground", "subMove", d)
     end
+end
+
+-- v43: บันทึกมินิเกมแถบทุก 0.1 วิ → SubLog_<เวลา>.txt ตอนจบ (ใช้ดูว่าแพ้/ชนะแถบเพราะอะไร)
+function X.subLogSample(me, attacker, A, D, dir)
+    local now = os.clock()
+    AF.subLog = AF.subLog or {}
+    if now - (AF.subLogAt or 0) < 0.1 then return end
+    AF.subLogAt = now
+    local L = AF.subLog
+    if #L == 0 then L.startedAt = os.date("%H:%M:%S") L.sub = tostring(me:GetAttribute("GroundSub")) end
+    if #L < 300 then
+        L[#L + 1] = ("%.2f %s A=%.3f D=%.3f P=%s AV=%s DV=%s dir=%+d"):format(workspace:GetServerTimeNow() % 1000, attacker and "ล็อก" or "โดน",
+            A, D, tostring(me:GetAttribute("GroundSubP")), tostring(me:GetAttribute("GroundSubAV")), tostring(me:GetAttribute("GroundSubDV")), dir)
+    end
+end
+function X.subLogFlush()
+    local L = AF.subLog
+    AF.subLog = nil
+    if not (L and #L > 0) then return end
+    local head = ("# TripleX SubLog · ท่า %s · เริ่ม %s · %d แถว · บทบาทจาก remote: %s · Ground.linked: %s"):format(tostring(L.sub), tostring(L.startedAt), #L,
+        tostring(AF.subRole), AF.gMod and "อ่านได้" or "อ่านไม่ได้")
+    local okW, path = writeOut("SubLog_" .. os.time() .. ".txt", head .. "\n" .. table.concat(L, "\n"))
+    if X.trace then X.trace("ท่าล็อกจบ · SubLog → " .. tostring(okW and path or "เขียนไม่ได้")) end
 end
 
 function X.subTick()
@@ -5271,6 +5340,7 @@ function X.subTick()
     local sub = me and me:GetAttribute("GroundSub")
     if not (cb.groundSub and sub ~= nil) then
         if (AF.subDir or 0) ~= 0 then X.groundSubMove(0) end
+        if AF.subLog then pcall(X.subLogFlush) end
         return
     end
     local G = X.groundMod()
@@ -5282,6 +5352,8 @@ function X.subTick()
         if okU then under = u end
     end
     local attacker = (me:GetAttribute("GroundSubBy") == "top") == (under ~= nil)
+    -- v43: บทบาทจาก remote มาก่อน (Ground.linked อ่านไม่ได้ → under = nil → เดิมคิดว่าเราโดนล็อก แล้วพาแถบหนีแทนไล่ทับ)
+    if AF.subRole ~= nil and os.clock() - (AF.subRoleT or 0) < 30 then attacker = AF.subRole end
     local now = workspace:GetServerTimeNow()
     local at = me:GetAttribute("GroundSubAt")
     if type(at) == "number" and now - at - set < 0 then
@@ -5312,12 +5384,13 @@ function X.subTick()
         end
     end
     X.groundSubMove(dir)
+    pcall(X.subLogSample, me, attacker, A, D, dir)
     AF.subInfo = ("%s A=%.2f D=%.2f → %+d"):format(attacker and "เราล็อก" or "เราโดนล็อก", A, D, dir)
 end
 
 track(RunService.Heartbeat:Connect(function()
     local ch = player.Character
-    if ch and (ch:GetAttribute("GroundSub") ~= nil or (AF.subDir or 0) ~= 0) then pcall(X.subTick) end
+    if ch and (ch:GetAttribute("GroundSub") ~= nil or (AF.subDir or 0) ~= 0 or AF.subLog ~= nil) then pcall(X.subTick) end
 end))
 
 task.spawn(function()
@@ -7093,6 +7166,22 @@ local function fightStep()
 
     local chase = cb.chase or C.LockOnRange or 18
     local tgt, rootDist = nearestTarget(root, chase)
+    -- v43: เกมล็อกเป้าใครอยู่ (Attribute LockedOn = ชื่อ) → ใช้คนนั้นเป็นเป้า AI ด้วย (กล้อง/จุดเล็งของเกมชี้คนเดียวกัน)
+    do
+        local ln = me and me:GetAttribute("LockedOn")
+        if type(ln) == "string" and ln ~= "" and not (tgt and tgt.Name == ln) then
+            for _, m in ipairs(game:GetService("CollectionService"):GetTagged("Fighter")) do
+                if m.Name == ln and m ~= me then
+                    local hr = m:FindFirstChild("HumanoidRootPart")
+                    if hr and hr:IsA("BasePart") and validVec(hr.Position) and isAlive(m) and X.foeOk(me, m) then
+                        local d = (hr.Position - root.Position).Magnitude
+                        if d <= chase then tgt, rootDist = m, d end
+                    end
+                    break
+                end
+            end
+        end
+    end
     if not tgt then
         X.setMove(nil)
         cb.status = ("ไม่มีเป้าในรัศมี %.0f stud (โฟลเดอร์ที่หา: %s + ผู้เล่น)"):format(chase, table.concat(COMBAT.botFolders, "/"))
@@ -7111,9 +7200,13 @@ local function fightStep()
         local ok, e = fireFightMode()
         if not ok then cb.status = "FightMode: " .. tostring(e) end
     end
-    if cb.autoLock and os.clock() - AF.lastLock > 3 and rootDist <= (C.LockOnRange or 18) then
-        AF.lastLock = os.clock()
-        lockOnKey(C)
+    -- v43: กด LockOn ของเกมเฉพาะตอนยังไม่ได้ล็อก (เดิมกดทุก 3 วิ ทั้งที่ล็อกอยู่ = อาจปลดล็อก/สลับเป้า)
+    if cb.autoLock and os.clock() - AF.lastLock > 1.5 and rootDist <= (C.LockOnRange or 18) then
+        local ln = me and me:GetAttribute("LockedOn")
+        if ln == nil or ln == "" or ln == false then
+            AF.lastLock = os.clock()
+            lockOnKey(C)
+        end
     end
 
     -- v18: เกจ Signature เต็ม → กดปุ่ม SIGNATURE ทันทีเมื่ออยู่ในระยะ (ไม่รอตัวเลือกท่า) · ไกลไป = เดินเข้าก่อน
@@ -7454,6 +7547,18 @@ X.GUARD_PART = { UpperTorso = true, LowerTorso = true, LeftUpperArm = true, Left
 
 function X.modOut(remote, a)
     local n = remote.Name
+    -- v43: ช่วงหลังเราช็อต/ช็อตติด → ทิ้ง Grapple("release") ที่ FighterController ส่งเอง (Spy: ช็อตติด 11 ครั้ง release ตาม 0.01 วิทุกครั้ง)
+    if n == "Grapple" and a[1] == "release" and cb.shotKeep then
+        local now = os.clock()
+        local k = AF.shotKeep
+        if (k and now < k.untilT) or now < (AF.shotArm or 0) then
+            if k then k.dropped = (k.dropped or 0) + 1 end
+            AF.modCount.drop += 1
+            if X.trace then X.trace("ทิ้ง release อัตโนมัติของเกม (ยังดันทุ่มอยู่)") end
+            return "drop"
+        end
+        return nil
+    end
     if n == "Slip" then -- v26: Slip ที่เกมยิงเอง = หลบแบบเกมติดจริง
         AF.gameSlipAt = os.clock()
         AF.gameSlipN = (AF.gameSlipN or 0) + 1
@@ -8050,7 +8155,7 @@ local function buildFightControls(S)
     a:Toggle({ Id = "af-safetrade", Name = "ไม่แลกหมัด (สวนเมื่อถึงก่อนจริงเท่านั้น)", Description = "ศัตรูออกหมัด: สวนทันทีเฉพาะเมื่อเตะเราถึงก่อน ไม่งั้นหลบ/กันก่อนแล้วสวนตอนเขาดึงกลับ", Default = true, Callback = function(v) cb.safeTrade = v == true end })
     a:Toggle({ Id = "af-hold", Name = "เป้ากันสูงแน่น → รอการ์ดเปิด (แหย่หมัดเป็นระยะ)", Default = true, Callback = function(v) cb.holdGuard = v == true end })
     a:Toggle({ Id = "af-predict", Name = "ทำนายตำแหน่งเป้าก่อนออกท่า", Default = true, Callback = function(v) cb.predictOn = v == true end })
-    a:Toggle({ Id = "af-aimpitch", Name = "เงยกล้องเล็งชิ้นส่วนเป้าจริง (หัว)", Description = "log: จุดเล็งของเกมอยู่ระดับลำตัวตลอดเพราะกล้องไม่เงย", Default = true, Callback = function(v) cb.aimPitch = v == true end })
+    a:Toggle({ Id = "af-aimpitch-v43", Name = "เงยกล้องเล็งชิ้นส่วนเป้าจริง (หัว)", Description = "v43 ปิดเป็นค่าเริ่มต้น (กล้องแบบเดิมของเกม) · จุดเล็งหัวยังได้จาก hook", Default = false, Callback = function(v) cb.aimPitch = v == true end })
     a:Toggle({ Id = "af-blockkey", Name = "กันด้วยปุ่มบล็อกจริงของเกม", Description = "เกมตั้งสถานะกันในเครื่องทันที (สำรอง: ยิง remote Block แบบเดิม)", Default = true, Callback = function(v) cb.blockKey = v == true if not cb.blockKey and cb.blocking then fireBlock(false) end end })
     a:Toggle({ Id = "af-rhythm", Name = "อ่านจังหวะศัตรู (ตีหรือกัน)", Description = "ท่าเราจะถึงหลังท่าถัดไปของเขา → ใช้ท่าเร็วกว่า หรือยกการ์ดรอสวน", Default = true, Callback = function(v) cb.rhythmOn = v == true end })
     a:Toggle({ Id = "af-sweet", Name = "ออกท่าที่ระยะแรงสุด (ปลายแขน/ขา)", Description = "ชิดเกินสำหรับหมัดตรง/เตะ → ไม่ออก ถอยหาระยะหรือใช้ฮุก/อัปเปอร์/เข่า", Default = true, Callback = function(v) cb.sweetOn = v == true end })
@@ -8076,7 +8181,9 @@ local function buildFightControls(S)
     a:Toggle({ Id = "af-aggro", Name = "สตามินาศัตรูต่ำ → บุกไม่ยั้ง (ยังกัน/หลบ)", Description = "อ่าน Stamina ของศัตรู ต่ำกว่าเกณฑ์ = ไม่รอการ์ดเปิด ไม่ถอยหลังตี เปิดคอมโบ 90% ไม่พักระหว่างท่า", Default = true, Callback = function(v) cb.aggroOn = v == true end })
     a:Slider({ Id = "af-aggrobelow", Name = "เกณฑ์สตามินาศัตรู (สัดส่วน)", Min = 0.1, Max = 0.6, Step = 0.05, Default = 0.3, Callback = function(v) cb.aggroBelow = tonumber(v) or 0.3 end })
     a:Toggle({ Id = "af-antigrab", Name = "กันโดนทุ่ม (ช็อตเข้ามา → Shove + ถอย)", Description = "ท่า Shot / ClinchShot / BlastDouble ที่เล็งมา → ส่ง Shove (sprawl ของเกม) ก่อนท่าถึง + ก้าวถอย", Default = true, Callback = function(v) cb.antiGrab = v == true end })
-    a:Toggle({ Id = "af-camlock", Name = "ล็อกกล้องที่หัวศัตรู (ตอนออโต้ต่อสู้เปิด)", Default = true, Callback = function(v) cb.camLock = v == true end })
+    a:Toggle({ Id = "af-camlock-v43", Name = "ล็อกกล้องที่หัวศัตรูทุกเฟรม", Description = "v43 ปิดเป็นค่าเริ่มต้น (ผู้ใช้สั่ง) · ใช้ล็อกเป้า T ของเกมแทน", Default = false, Callback = function(v) cb.camLock = v == true end })
+    a:Toggle({ Id = "af-shotkeep", Name = "ช็อตติดแล้วไม่ปล่อย + ดันทุ่ม (ทดลอง)", Description = "Spy: ช็อตติด 11 ครั้ง เกมส่ง release ตามทุกครั้ง → ทิ้ง release นั้น แล้วดันเข้าหาเป้าจนทุ่มได้", Default = true, Callback = function(v) cb.shotKeep = v == true if not cb.shotKeep then AF.shotKeep, AF.shotArm = nil, 0 end end })
+    a:Slider({ Id = "af-shotkeept", Name = "ดันทุ่มนานสุด (วิ)", Min = 1, Max = 5, Step = 0.25, Default = 2.5, Callback = function(v) cb.shotKeepTime = tonumber(v) or 2.5 end })
     a:Toggle({ Id = "af-read", Name = "จำแพทเทิร์นศัตรู ทายท่าถัดไป", Description = "นับว่าท่า A มักตามด้วยท่าไหน (เห็น ≥ 3 ครั้ง เกิน 50%) · ท่าถัดไปเป็นอัปเปอร์/เตะ/เข่า/ช็อต → ถอยล่วงหน้า · หมัด → ค้างการ์ดต่อ", Default = true, Callback = function(v) cb.readOn = v == true end })
     a:Toggle({ Id = "af-macro", Name = "บันทึกคอมโบที่เข้า แล้วใช้ซ้ำ", Description = "ท่าเราที่เข้าสะอาดต่อกัน 2-3 ท่า → จำไว้ เปิดคอมโบครั้งหน้าใช้ชุดที่เข้าบ่อยสุด 60%", Default = true, Callback = function(v) cb.macroOn = v == true end })
     a:Button({ Name = "ดูคอมโบที่บันทึก", Icon = "save", Callback = function() notify("Info", "คอมโบที่เข้า", X.macroText(), 8) end })
@@ -8091,12 +8198,12 @@ local function buildFightControls(S)
         Callback = function(c) cb.moveMethod = (c == MOVE_AUTO) and "auto" or c MV.cur = cb.moveMethod ~= "auto" and cb.moveMethod or MV.cur X.key(nil) end })
     a:Dropdown({ Id = "af-part", Name = "ชิ้นส่วนเป้าหมาย (ใช้เมื่อ \"เน้นหัว\" < 0.5)", Options = COMBAT.parts, Default = cb.partName, Callback = function(c) cb.partName = c end })
     a:Toggle({ Id = "af-approach", Name = "เดินเข้าหาเมื่อไกล", Default = true, Callback = function(v) cb.approach = v == true end })
-    a:Toggle({ Id = "af-face", Name = "หันกล้องเข้าเป้า", Default = true, Callback = function(v) cb.face = v == true end })
+    a:Toggle({ Id = "af-face-v43", Name = "หันกล้องเข้าเป้า (ตอนออกท่า)", Description = "v43 ปิดเป็นค่าเริ่มต้น (กล้องแบบเดิมของเกม)", Default = false, Callback = function(v) cb.face = v == true end })
     a:Toggle({ Id = "af-stam", Name = "ประหยัดสตามินา (ไม่ออกท่าที่สตามินาไม่พอ)", Default = true, Callback = function(v) cb.saveStamina = v == true end })
     a:Toggle({ Id = "af-rest", Name = "สตามินาต่ำ → ถอยพักจนฟื้น (สวนอย่างเดียว)", Default = true, Callback = function(v) cb.restOn = v == true end })
     a:Toggle({ Id = "af-stamlock", Name = "ล็อกสตามินาฝั่ง client (ไม่ได้ผล)", Description = "ผลเทส 2026-11-27: HUD ขึ้น 100% แต่แถบความทนทานของเกมลดจริง = server คุมสตามินา · เปิดแล้ว AI จะเลิกประหยัดสตามินา (เสียเปรียบ) ไม่แนะนำ", Default = true, Callback = function(v) cb.stamLock = v == true end })
     a:Toggle({ Id = "af-fm", Name = "เข้า FightMode ตอนเริ่ม", Default = true, Callback = function(v) cb.autoFightMode = v == true end })
-    a:Toggle({ Id = "af-lock", Name = "กด T ล็อกเป้า (ยังไม่ทราบว่า T สลับหรือล็อกซ้ำ)", Default = true, Callback = function(v) cb.autoLock = v == true end })
+    a:Toggle({ Id = "af-lock", Name = "ใช้ล็อกเป้า T ของเกม (กดเฉพาะตอนยังไม่ล็อก)", Description = "อ่าน Attribute LockedOn · ล็อกอยู่แล้วไม่กดซ้ำ (กันปลดล็อก/สลับเป้า)", Default = true, Callback = function(v) cb.autoLock = v == true end })
     a:Toggle({ Id = "af-players", Name = "ตีผู้เล่น", Default = true, Callback = function(v) cb.players = v == true end })
     a:Toggle({ Id = "af-bots", Name = "ตีบอท/คู่ซ้อม (AIFighters, BoutBots, CareerTraining, ComparisonDummies)", Default = true, Callback = function(v) cb.bots = v == true end })
     a:Toggle({ Id = "af-hud", Name = "แผงสถานะละเอียดลอยบนจอ (ลากย้ายได้)", Description = "สถานะสั้นอยู่ที่แถบล่างของหน้าต่างอยู่แล้ว · เปิดอันนี้เมื่ออยากดูตารางระยะ/ท่าล่าสุดแบบเต็ม", Default = false, Callback = function(v) cb.hud = v == true setHud(cb.hud) end })
@@ -8607,9 +8714,12 @@ local function grabCycle(kind)
         local tr = tgt:FindFirstChild("HumanoidRootPart")
         if not (alive and r2 and tr and tgt.Parent) then error("เป้าหลุดก่อนส่ง Grapple") end
         local rel = approachSpeed(r2.Position, r2.AssemblyLinearVelocity, tr.Position, tr.AssemblyLinearVelocity)
+        -- v43: ตั้งรอทิ้ง release อัตโนมัติของเกมก่อนยิง (ตัวเกมส่ง release ทันทีที่ผลช็อตกลับมา อาจก่อน handler ของเรา)
+        if def.grab == "Shot" and cb.shotKeep then AF.shotArm = os.clock() + 1.2 end
         CR.Grapple:FireServer(def.grab, tgt, rel)
         FA.sent.grapple += 1
         FA.status = ("%s -> %s (rel %.2f)"):format(def.grab, tgt.Name, rel)
+        if X.trace then X.trace(("ยิง %s → %s (rel %.2f)"):format(kind, tgt.Name, rel)) end
     end)
     cb.busy = false
     if not pass then return false, tostring(e) end
@@ -8647,6 +8757,42 @@ local function sendRelease()
     CR.Grapple:FireServer("release", drop)
     FA.sent.grapple += 1
     return true
+end
+
+-- v43: ผลช็อตของเรา · shotHit/countershot = จับติด → ดัน drive เข้าหาเป้าจนทุ่ม (takedown/slam) หรือครบ cb.shotKeepTime แล้วปล่อยเอง
+function X.shotEvent(cmd, a, b, c, d)
+    local me = player.Character
+    if not me then return end
+    if (cmd == "shotHit" or cmd == "countershot") and a == me then
+        AF.shotArm = 0
+        X.trace(("%s → %s (จับติด)%s"):format(cmd, typeof(b) == "Instance" and b.Name or "?", cb.shotKeep and " → ดันทุ่ม" or ""))
+        if not cb.shotKeep then return end
+        local k = { tgt = b, t = os.clock(), untilT = os.clock() + (cb.shotKeepTime or 2.5), dropped = 0 }
+        AF.shotKeep = k
+        task.spawn(function()
+            while alive and AF.shotKeep == k and os.clock() < k.untilT do
+                local root = myRoot()
+                local tr = typeof(k.tgt) == "Instance" and k.tgt:FindFirstChild("HumanoidRootPart")
+                local u = root and tr and flatUnit(root.Position, tr.Position)
+                if u and CR.Grapple then pcall(function() CR.Grapple:FireServer("drive", u) end) end
+                task.wait(0.2)
+            end
+            if CR.Grapple then pcall(function() CR.Grapple:FireServer("drive", Vector3.new(0, 0, 0)) end) end
+            if AF.shotKeep == k then
+                AF.shotKeep = nil
+                X.trace(("ดัน %.1f วิแล้วยังไม่ทุ่ม (ทิ้ง release ไป %d ครั้ง) → ปล่อยเอง"):format(cb.shotKeepTime or 2.5, k.dropped or 0))
+                pcall(sendRelease)
+            end
+        end)
+    elseif (cmd == "takedown" or cmd == "slam") and a == me then
+        X.trace(("%s สำเร็จ · %s"):format(cmd, tostring(d or c or "")))
+        if cmd == "slam" then AF.shotKeep = nil end
+    elseif cmd == "stuffed" and a == me then
+        X.trace("ช็อตโดน sprawl (stuffed)")
+        AF.shotKeep, AF.shotArm = nil, 0
+    elseif cmd == "got" and b == me then
+        X.trace(("โดน %s จับ"):format(typeof(a) == "Instance" and a.Name or "?"))
+    end
 end
 
 local function sendShove()
