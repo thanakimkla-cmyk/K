@@ -1,7 +1,12 @@
 --[[
-    TripleX Hub | Ragdoll MMA (เกม "Combat" PlaceId 100580661895757) | Delta iOS  (v41.1)
+    TripleX Hub | Ragdoll MMA (เกม "Combat" PlaceId 100580661895757) | Delta iOS  (v42)
     UI = MacUI (v35 สไตล์ Mac · ธีมไล่สีเลือกได้ · แท็บแยกตามระบบ) · AstraUI เป็นตัวสำรอง
 
+    v42: ดีไซน์ใหม่ "Eclipse" ขาวดำ (ผู้ใช้เลือกจากหน้าตัวอย่าง 2026-11-27) · ตัดธีมสี 7 แบบ เหลือ Eclipse อย่างเดียว
+         หน้าโหลด: การ์ดดำ · เงาดำเลื่อนเผยโลโก้ · รังสีหมุน · TRIPLEX ถอดรหัส · แถบเส้นเดียวขีดทุก 10% · แผ่นขาว READY · หุบแบบทีวี · รวม ~2.5 วิ
+         ปุ่มลอย Eclipse Bezel (ขีดหน้าปัด 24 ขีด + เสี้ยวแสง · เปิดหน้าต่าง = วงเต็ม) · หน้าต่าง: ขอบดาวหาง + มุมกรอบ · เปิด/ปิดพุ่งจาก/กลับเข้าปุ่มลอย + ม่าน
+         สลับแท็บ: แผ่นขาวกวาดเข้า + หน้าเลื่อนขึ้น · ไอคอนเส้นขาวดำ (Lucide) ฝังในสคริปต์ · ค้นหาฟังก์ชันทุกแท็บ (แตะ = ไปแท็บนั้น + กาง + เลื่อนถึง + กะพริบ)
+         ยังไม่เคยรันในเกมจริง
     v41.1: หน้าโหลดไม่ขึ้นเลยใน v41 = Enum.FontWeight.Black ไม่มีใน Roblox (error ทั้งฟังก์ชันสร้างหน้าโหลด) → Heavy · ค้างรวม ~2.5 วิ
     v41: ผลเทส v40 + Spy.txt 2026-11-27 (ชนะ KO ยก 3 · HEAD KICK)
          บั๊กใหญ่: AF / X / loadGameData / RunService เป็น local ในบล็อก do ที่จบก่อนบล็อก 5b → 5b เห็นเป็น nil
@@ -125,7 +130,7 @@
     ยังไม่เคยรันในเกมจริง ไฟล์ที่เขียนอยู่ในโฟลเดอร์ TripleX_CombatGame ของ executor
 ]]
 
-print("[TripleX CG] v41: ไฟล์ถูกรัน (บรรทัดแรกสุด)")
+print("[TripleX CG] v42: ไฟล์ถูกรัน (บรรทัดแรกสุด)")
 
 local function __txPick()
     local cands = {}
@@ -181,14 +186,9 @@ end
 ----------------------------------------------------------------
 -- v36: ธีม / ฟอนต์ / หน้าโหลด (อยู่นอก xpcall หลัก เพื่อให้ขึ้นก่อนทุกอย่าง)
 ----------------------------------------------------------------
+-- v42: ธีมเดียว Eclipse (ขาวดำ) ตามที่ผู้ใช้เลือก · A = ขาวกระดาษ B = เทาเงิน (ทุกจุดที่เคยใช้สีธีมจะกลายเป็นไล่ขาว→เทา)
 local TX_THEMES = {
-    { Name = "Neon Dusk", A = Color3.fromRGB(139, 92, 246), B = Color3.fromRGB(6, 182, 212) },
-    { Name = "Sunset Blaze", A = Color3.fromRGB(249, 115, 22), B = Color3.fromRGB(236, 72, 153) },
-    { Name = "Aurora", A = Color3.fromRGB(34, 197, 94), B = Color3.fromRGB(59, 130, 246) },
-    { Name = "Sakura", A = Color3.fromRGB(244, 114, 182), B = Color3.fromRGB(167, 139, 250) },
-    { Name = "Ocean", A = Color3.fromRGB(14, 165, 233), B = Color3.fromRGB(20, 184, 166) },
-    { Name = "Gold Rush", A = Color3.fromRGB(245, 158, 11), B = Color3.fromRGB(239, 68, 68) },
-    { Name = "Graphite", A = Color3.fromRGB(148, 156, 172), B = Color3.fromRGB(226, 230, 238) },
+    { Name = "Eclipse", A = Color3.fromRGB(243, 243, 239), B = Color3.fromRGB(150, 150, 158) }
 }
 
 -- ฟอนต์: ค่าเริ่มต้น = GothamSSm (ภาษาไทยให้ Roblox ใช้ฟอนต์สำรองของระบบ) · ถ้าโหลด Prompt สำเร็จจะสลับให้ทั้งหน้าต่าง
@@ -296,6 +296,8 @@ do
         end
         return nil, why
     end
+
+    TXF.saveAsset = saveAsset
 
     local function fromEmbed()
         local okD, png = pcall(b64decode, TXF.LOGO_B64)
@@ -419,6 +421,23 @@ do
     end
 end
 
+-- v42: ไอคอนเส้นขาวดำ 26 ตัว (Lucide · ISC License · lucide.dev) ฝังเป็น sprite 512x256 ช่องละ 64px
+--   ImageRectOffset ตัดทีละช่อง · ImageColor3 ย้อมสี (รูปเป็นสีขาว) · ไม่มี writefile/getcustomasset = ใช้อีโมจิเดิมแทน
+TXF.ICON_B64 = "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"
+TXF.ICON_CELLS = { activity = { 0, 0 }, briefcase = { 64, 0 }, clipboard = { 128, 0 }, code = { 192, 0 }, house = { 256, 0 }, navigation = { 320, 0 }, ["rotate-ccw"] = { 384, 0 }, save = { 448, 0 }, search = { 0, 64 }, settings = { 64, 64 }, ["shield-alert"] = { 128, 64 }, sparkles = { 192, 64 }, trophy = { 256, 64 }, zap = { 320, 64 }, ["shopping-bag"] = { 384, 64 }, users = { 448, 64 }, target = { 0, 128 }, gamepad = { 64, 128 }, gauge = { 128, 128 }, glove = { 192, 128 }, palette = { 256, 128 }, sliders = { 320, 128 }, gift = { 384, 128 }, radar = { 448, 128 }, folder = { 0, 192 }, eye = { 64, 192 } }
+do
+    local url, tried = nil, false
+    function TXF.iconSheet()
+        if tried then return url end
+        tried = true
+        local ok, bytes = pcall(TXF.b64decode, TXF.ICON_B64)
+        if not ok or type(bytes) ~= "string" or bytes:sub(2, 4) ~= "PNG" then print("[TripleX] ไอคอน: ถอด sprite ไม่สำเร็จ") return nil end
+        local a, why = TXF.saveAsset({ "TripleX_CombatGame/icons_v42.png", "TripleX_icons_v42.png" }, bytes)
+        if a then url = a else print("[TripleX] ไอคอน: " .. tostring(why) .. " → ใช้อีโมจิแทน") end
+        return url
+    end
+end
+
 local TXBoot = {}
 do
     local TS = game:GetService("TweenService")
@@ -428,8 +447,8 @@ do
     -- v38: หน้าโหลดค้างอย่างน้อย MIN_TIME วินาที (แถบวิ่งตามเวลานี้แม้สคริปต์เสร็จเร็วกว่า)
     --      ถึง 100% แล้วค้างสถานะ "พร้อม" อีก READY_HOLD วินาที จบแล้วค่อยปล่อยไปหน้าต่างหลัก (onRelease)
     -- v41.1: ผู้ใช้ขอให้หน้าโหลดค้างราว 2.5 วิก่อนไปหน้าต่างหลัก: แถบ 1.2 + ไล่ถึง 100% ~0.3 + พร้อม 0.5 + ปิด 0.55 ≈ 2.5 วิ
-    local MIN_TIME = 1.2
-    local READY_HOLD = 0.35
+    local MIN_TIME = 1.0 -- v42: แถบ 1.0 + ไล่ถึง 100% ~0.3 + READY 0.55 + ปิด 0.55 ≈ 2.5 วิ (READY ค้างนานพอให้อ่านทัน)
+    local READY_HOLD = 0.55
     local steps = {}
     local fading = false
     local released, releaseCb = false, nil
@@ -541,251 +560,119 @@ do
         local ok, err = pcall(function()
             local parent = __txPick()
             if not parent then return end
-            local th = mkTheme()
+            -- v42 Eclipse: การ์ดดำ ตัวหนังสือขาว · เงาดำเลื่อนเผยโลโก้ (สุริยุปราคา) · ขนาด 380x292 เท่าเดิม
             local CW, CH = 380, 292
-            local LCX, LCY = CW / 2, 88 -- ศูนย์กลางโลโก้
-            local white = Color3.new(1, 1, 1)
-            local soft = Color3.fromRGB(88, 84, 132) -- ตัวหนังสือรอง
-            local vA, vB = pop(th.A), pop(th.B) -- สีสด (แถบ วงแหวน)
-            local tA, tB = deepen(th.A, 0.46), deepen(th.B, 0.46) -- สีเข้ม (ตัวหนังสือ ป้าย)
-            local bgA, bgB = th.A:Lerp(white, 0.88), th.B:Lerp(white, 0.84) -- พื้นการ์ดพาสเทลสว่าง
-            local kp, nk = ColorSequenceKeypoint.new, NumberSequenceKeypoint.new
+            local LCX, LCY = CW / 2, 92 -- ศูนย์กลางโลโก้
+            local PAPER = Color3.fromRGB(243, 243, 239)
+            local VOID = Color3.fromRGB(13, 13, 16)
+            local ASH = Color3.fromRGB(139, 139, 147)
             local rnd = Random.new()
 
             gui = mk("ScreenGui", { Name = "MKN_" .. math.random(1000, 99999), ResetOnSpawn = false, IgnoreGuiInset = true, DisplayOrder = 2000002,
                 ZIndexBehavior = Enum.ZIndexBehavior.Sibling })
 
-            -- root เริ่มเป็นเส้นบาง ๆ แล้วกางออกเป็นการ์ด (เปิดจอแบบทีวี) · ตอนจบหุบกลับเป็นเส้นแล้วหาย
-            root = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(CW * 0.2, 4), BackgroundTransparency = 1 }, gui)
+            -- root เริ่มเป็นเส้นบาง ๆ แล้วกางเป็นการ์ด (เปิดจอแบบทีวี) · ตอนจบหุบกลับเป็นเส้นแล้วหาย
+            root = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(CW * 0.2, 3), BackgroundTransparency = 1 }, gui)
             local baseScale = fitScale(CW, CH)
-            local rootScale = mk("UIScale", { Scale = baseScale * 0.92 }, root)
+            local rootScale = mk("UIScale", { Scale = baseScale }, root)
 
-            -- แสงเรืองสีธีมรอบการ์ด 2 ชั้น
-            local halo2 = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 80, 1, 80),
-                BackgroundColor3 = white, BackgroundTransparency = 0.8, BorderSizePixel = 0, ZIndex = 0 }, root)
-            corner(halo2, UDim.new(0, 50))
-            mk("UIGradient", { Color = ColorSequence.new(vA, vB), Rotation = 135 }, halo2)
-            local halo = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 36, 1, 36),
-                BackgroundColor3 = white, BackgroundTransparency = 0.55, BorderSizePixel = 0, ZIndex = 0 }, root)
-            corner(halo, UDim.new(0, 34))
-            local haloG = mk("UIGradient", { Color = ColorSequence.new(vA, vB), Rotation = 45 }, halo)
-
-            -- การ์ด (CanvasGroup ตัดขอบ) + เวที stage ขนาดคงที่กลางการ์ด → ตอนกาง/หุบ เนื้อหาเผยจากกลางออกไป
-            local group = mk("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = white, BorderSizePixel = 0, Active = true, ZIndex = 1, GroupTransparency = 1 }, root)
-            corner(group, UDim.new(0, 22))
-            local bgG = mk("UIGradient", { Rotation = 65, Color = ColorSequence.new(bgA, bgB) }, group)
+            local group = mk("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = VOID, BorderSizePixel = 0, Active = true, ZIndex = 1, GroupTransparency = 1 }, root)
+            corner(group, UDim.new(0, 20))
             local stage = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(CW, CH), BackgroundTransparency = 1 }, group)
 
-            -- ก้อนสีลอยช้า ๆ ด้านหลัง
-            local blobs = {}
-            local BL = { { 140, vA, 0.15, 0.3 }, { 130, vB, 0.88, 0.35 }, { 110, vA:Lerp(vB, 0.5), 0.5, 0.98 } }
-            for i, b in ipairs(BL) do
-                local f = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(b[1] * 2, b[1] * 2),
-                    Position = UDim2.fromOffset(CW * b[3], CH * b[4]), BackgroundColor3 = b[2], BackgroundTransparency = 0.8, BorderSizePixel = 0 }, stage)
-                corner(f, UDim.new(0.5, 0))
-                blobs[i] = { f = f, x = CW * b[3], y = CH * b[4] }
-            end
+            -- เส้นขอบบาง (นอก CanvasGroup)
+            local borderF = mk("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 5 }, root)
+            corner(borderF, UDim.new(0, 20))
+            local edge = mk("UIStroke", { Thickness = 1, Color = PAPER, Transparency = 0.7 }, borderF)
 
-            -- ลายเส้นเฉียงเลื่อนช้า ๆ (แทนตารางนิ่ง)
-            local stripes = mk("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, stage)
-            local STRIPE_GAP = 34
-            local stripeList = {}
-            for i = -6, 16 do
-                stripeList[#stripeList + 1] = { f = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(10, CH * 2.2), Rotation = 35,
-                    BackgroundColor3 = (i % 2 == 0) and vA or vB, BackgroundTransparency = 0.93, BorderSizePixel = 0 }, stripes), x = i * STRIPE_GAP }
-            end
-
-            -- ประกายลอยขึ้น
-            local parts = {}
-            for i = 1, 18 do
-                local sz = math.random(3, 5)
-                local pf = mk("Frame", { Size = UDim2.fromOffset(sz, sz), BackgroundColor3 = (i % 2 == 0) and vA or vB, BackgroundTransparency = 0.4, BorderSizePixel = 0, ZIndex = 2 }, stage)
-                corner(pf, UDim.new(0.5, 0))
-                parts[i] = { f = pf, x = math.random(8, CW - 8), y0 = math.random(0, CH), sp = math.random(12, 34), ph = math.random() * 6.28 }
-            end
-
-            -- แถบสีไล่ด้านบนการ์ด (ไหลช้า ๆ)
-            local topBar = mk("Frame", { Size = UDim2.new(1, 0, 0, 6), BackgroundColor3 = white, BorderSizePixel = 0, ZIndex = 3 }, stage)
-            local topG = mk("UIGradient", { Color = ColorSequence.new({ kp(0, vA), kp(0.5, vB), kp(1, vA) }) }, topBar)
-
-            -- มุมกรอบสไตล์ HUD 4 มุม
-            local function bracket(x, y, ax, ay)
-                local h = mk("Frame", { AnchorPoint = Vector2.new(ax, ay), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(18, 2), BackgroundColor3 = white, BorderSizePixel = 0, ZIndex = 3 }, stage)
-                local v = mk("Frame", { AnchorPoint = Vector2.new(ax, ay), Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(2, 18), BackgroundColor3 = white, BorderSizePixel = 0, ZIndex = 3 }, stage)
-                mk("UIGradient", { Color = ColorSequence.new(tA, tB) }, h)
-                mk("UIGradient", { Color = ColorSequence.new(tA, tB), Rotation = 90 }, v)
-            end
-            bracket(10, 16, 0, 0)
-            bracket(CW - 10, 16, 1, 0)
-            bracket(10, CH - 10, 0, 1)
-            bracket(CW - 10, CH - 10, 1, 1)
-
-            -- ป้ายสถานะ (พื้นสีเข้ม ตัวขาว) · ตอนเสร็จเปลี่ยนเป็น READY
-            local pill = mk("Frame", { Position = UDim2.fromOffset(24, 20), Size = UDim2.fromOffset(112, 22), BackgroundColor3 = tA, BorderSizePixel = 0, ZIndex = 3 }, stage)
-            corner(pill, UDim.new(0.5, 0))
-            local dot = mk("Frame", { Size = UDim2.fromOffset(7, 7), Position = UDim2.fromOffset(10, 7.5), BackgroundColor3 = white, BorderSizePixel = 0, ZIndex = 4 }, pill)
+            -- แถวบน: ป้าย + Ping/FPS จริง
+            local dot = mk("Frame", { Size = UDim2.fromOffset(6, 6), Position = UDim2.fromOffset(20, 19), BackgroundColor3 = PAPER, BorderSizePixel = 0, ZIndex = 3 }, stage)
             corner(dot, UDim.new(0.5, 0))
-            local pillT = lbl(pill, { Text = "LOADING · v41", TextSize = 10, W = "bold", TextColor3 = white, TextXAlignment = Enum.TextXAlignment.Left,
-                Position = UDim2.fromOffset(23, 0), Size = UDim2.new(1, -26, 1, 0), ZIndex = 4 })
-            engFont(pillT, Enum.FontWeight.Bold)
-
-            -- HUD ค่าจริงมุมขวาบน: Ping / FPS (อัปเดตทุก 0.25 วิ)
-            local hud = lbl(stage, { Text = "PING --  FPS --", TextSize = 11, TextColor3 = soft, TextXAlignment = Enum.TextXAlignment.Right,
-                AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -26, 0, 23), Size = UDim2.fromOffset(170, 16), ZIndex = 3 })
+            local tag = lbl(stage, { Text = "TRIPLEX / LOADER · v42", TextSize = 10, TextColor3 = ASH, TextXAlignment = Enum.TextXAlignment.Left,
+                Position = UDim2.fromOffset(32, 14), Size = UDim2.fromOffset(180, 16), ZIndex = 3 })
+            monoFont(tag, Enum.FontWeight.Medium)
+            local hud = lbl(stage, { Text = "PING --  FPS --", TextSize = 10, TextColor3 = ASH, TextXAlignment = Enum.TextXAlignment.Right,
+                AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -20, 0, 14), Size = UDim2.fromOffset(160, 16), ZIndex = 3 })
             monoFont(hud, Enum.FontWeight.Medium)
             local fpsAvg, hudAt = 60, 0
             local lp = game:GetService("Players").LocalPlayer
 
-            -- แสงนุ่มหลังโลโก้ (วงกลมซ้อน 3 ชั้น)
-            local glows = {}
-            local GLOW_SZ = { 176, 140, 112 }
-            local GLOW_C = { vB, vA, white }
-            local GLOW_T = { 0.82, 0.78, 0.7 }
-            for i, d in ipairs(GLOW_SZ) do
-                glows[i] = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(d, d),
-                    BackgroundColor3 = GLOW_C[i], BackgroundTransparency = GLOW_T[i], BorderSizePixel = 0, ZIndex = 2 }, stage)
-                corner(glows[i], UDim.new(0.5, 0))
+            -- รังสีรอบโลโก้: 30 ขีดบนวงรัศมี 86 หมุนช้า
+            local rays = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(172, 172), BackgroundTransparency = 1, ZIndex = 2 }, stage)
+            for i = 0, 29 do
+                local h = mk("Frame", { Size = UDim2.fromScale(1, 1), Rotation = i * 12, BackgroundTransparency = 1 }, rays)
+                mk("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(1.5, (i % 5 == 0) and 12 or 7),
+                    BackgroundColor3 = PAPER, BackgroundTransparency = (i % 5 == 0) and 0.35 or 0.72, BorderSizePixel = 0 }, h)
             end
 
-            -- คลื่นวงแหวนขยายออกจากโลโก้
-            local ripples = {}
-            for i = 1, 3 do
-                local rf = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(100, 100), BackgroundTransparency = 1, ZIndex = 2 }, stage)
-                corner(rf, UDim.new(0.5, 0))
-                ripples[i] = { f = rf, s = mk("UIStroke", { Thickness = 2, Color = (i % 2 == 1) and vA or vB, Transparency = 1 }, rf) }
+            -- โคโรนา: วงแสงขาว 3 ชั้น (กว้าง/จาง → คม)
+            local function ring(d, th, tr, z)
+                local f = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(d, d), BackgroundTransparency = 1, ZIndex = z or 2 }, stage)
+                corner(f, UDim.new(0.5, 0))
+                return f, mk("UIStroke", { Thickness = th, Color = PAPER, Transparency = tr }, f)
             end
+            local glowF, glowS = ring(150, 12, 0.93)
+            local midF, midS = ring(132, 5, 0.82)
+            local coreF, coreS = ring(118, 2, 0.05)
+            local RINGS = { { glowF, 150 }, { midF, 132 }, { coreF, 118 } }
 
-            -- เรดาร์กวาดรอบโลโก้: แขนหลัก + หาง 3 ชั้น (กรอบเต็มวงหมุนรอบจุดกลาง · เส้นอยู่ครึ่งบน)
-            local radar = {}
-            local ARM = { { 3, 0 }, { 6, 0.55 }, { 10, 0.72 }, { 15, 0.86 } } -- { ความกว้าง, ความโปร่ง }
-            for i, a in ipairs(ARM) do
-                local holder = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(140, 140), BackgroundTransparency = 1, ZIndex = 3 }, stage)
-                local arm = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(a[1], 70),
-                    BackgroundColor3 = vA, BackgroundTransparency = a[2], BorderSizePixel = 0 }, holder)
-                corner(arm, UDim.new(0.5, 0))
-                mk("UIGradient", { Rotation = 90, Transparency = NumberSequence.new({ nk(0, 0), nk(0.6, 0.4), nk(1, 1) }) }, arm)
-                radar[i] = { f = holder, lag = (i - 1) * 7 }
-            end
-
-            -- โลโก้กลาง: วงแหวน 3 ชั้นหมุนสวนกัน + ดาวบริวาร 2 วงโคจร + รูปโลโก้
-            local emb = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(156, 156), BackgroundTransparency = 1, ZIndex = 3 }, stage)
-            local embScale = mk("UIScale", { Scale = 0.2 }, emb)
-            local ringC = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(140, 140), BackgroundTransparency = 1 }, emb)
-            corner(ringC, UDim.new(0.5, 0))
-            local rsC = mk("UIStroke", { Thickness = 2, Color = white }, ringC)
-            local rgC = mk("UIGradient", { Color = ColorSequence.new({ kp(0, vA), kp(0.5, vB), kp(1, vA) }),
-                Transparency = NumberSequence.new({ nk(0, 0.1), nk(0.2, 0.1), nk(0.21, 1), nk(0.25, 1), nk(0.26, 0.1), nk(0.45, 0.1), nk(0.46, 1), nk(0.5, 1),
-                    nk(0.51, 0.1), nk(0.7, 0.1), nk(0.71, 1), nk(0.75, 1), nk(0.76, 0.1), nk(1, 0.1) }) }, rsC)
-            local ringB = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(122, 122), BackgroundTransparency = 1 }, emb)
-            corner(ringB, UDim.new(0.5, 0))
-            local rsB = mk("UIStroke", { Thickness = 2.5, Color = white }, ringB)
-            local rgB = mk("UIGradient", { Color = ColorSequence.new(vB, vA),
-                Transparency = NumberSequence.new({ nk(0, 1), nk(0.2, 0), nk(0.45, 1), nk(0.7, 0), nk(1, 1) }) }, rsB)
-            local ringA = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(106, 106), BackgroundTransparency = 1 }, emb)
-            corner(ringA, UDim.new(0.5, 0))
-            local rsA = mk("UIStroke", { Thickness = 4, Color = white }, ringA)
-            local rgA = mk("UIGradient", { Color = ColorSequence.new({ kp(0, vA), kp(0.5, vB), kp(1, vA) }),
-                Transparency = NumberSequence.new({ nk(0, 0), nk(0.55, 0), nk(0.6, 1), nk(1, 1) }) }, rsA)
-
-            local orbit = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(132, 132), BackgroundTransparency = 1 }, emb)
-            local SATS = { { 10, vA }, { 8, vB }, { 6, tA } }
-            for k, s in ipairs(SATS) do
-                local a = math.rad((k - 1) * 120)
-                local sf = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5 + 0.5 * math.sin(a), 0.5 - 0.5 * math.cos(a)),
-                    Size = UDim2.fromOffset(s[1], s[1]), BackgroundColor3 = s[2], BorderSizePixel = 0 }, orbit)
-                corner(sf, UDim.new(0.5, 0))
-                mk("UIStroke", { Thickness = 3, Color = s[2], Transparency = 0.6 }, sf)
-            end
-            local orbit2 = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(114, 114), BackgroundTransparency = 1 }, emb)
-            for k = 1, 2 do
-                local sf = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, (k == 1) and 0 or 1),
-                    Size = UDim2.fromOffset(6, 6), BackgroundColor3 = (k == 1) and vB or vA, BorderSizePixel = 0 }, orbit2)
-                corner(sf, UDim.new(0.5, 0))
-            end
-
-            -- ตัวโลโก้ = รูปฝังในสคริปต์ (TXF.logoImage) · ตัว X อยู่ชั้นล่าง รูปขึ้นแล้วทับ
-            local badge = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(92, 92), BackgroundColor3 = white, BorderSizePixel = 0, ZIndex = 3 }, emb)
-            corner(badge, UDim.new(0.5, 0))
-            local badgeScale = mk("UIScale", {}, badge)
-            local bStroke = mk("UIStroke", { Thickness = 3, Color = white }, badge)
-            local bsG = mk("UIGradient", { Color = ColorSequence.new({ kp(0, vA), kp(0.5, vB), kp(1, vA) }) }, bStroke)
-            local xLbl = lbl(badge, { Text = "X", TextSize = 42, W = "bold", Size = UDim2.fromScale(1, 1), TextColor3 = tA, ZIndex = 4 })
-            engFont(xLbl, Enum.FontWeight.ExtraBold)
-            local logoImg = mk("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 5 }, badge)
+            -- โลโก้ (รูปฝังในสคริปต์ · ระหว่างรอแสดง X)
+            local disc = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(106, 106), BackgroundColor3 = VOID, BorderSizePixel = 0, ZIndex = 3 }, stage)
+            corner(disc, UDim.new(0.5, 0))
+            local discScale = mk("UIScale", {}, disc)
+            local xLbl = lbl(disc, { Text = "X", TextSize = 40, W = "bold", Size = UDim2.fromScale(1, 1), TextColor3 = PAPER, ZIndex = 4 })
+            famFont(xLbl, "Michroma", Enum.FontWeight.Regular)
+            local logoImg = mk("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 5 }, disc)
             TXF.logoImage(logoImg, function()
-                TS:Create(xLbl, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { TextTransparency = 1 }):Play()
+                TS:Create(xLbl, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { TextTransparency = 1 }):Play()
             end)
 
-            -- ประกายไฟฟ้าแลบรอบวงแหวน (pool 8 เส้น)
-            local sparks = {}
-            for i = 1, 8 do
-                local sp = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(2, 9), BackgroundColor3 = (i % 2 == 0) and vA or vB,
-                    BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 4 }, stage)
-                corner(sp, UDim.new(0.5, 0))
-                sparks[i] = { f = sp, born = -9, life = 0.25 }
-            end
+            -- ดวงจันทร์ (แผ่นดำ) บังโลโก้ แล้วเลื่อนออกขวา = สุริยุปราคาคลายตัว
+            local moon = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(110, 110), BackgroundColor3 = VOID, BorderSizePixel = 0, ZIndex = 6 }, stage)
+            corner(moon, UDim.new(0.5, 0))
+            local moonS = mk("UIStroke", { Thickness = 1, Color = PAPER, Transparency = 0.78 }, moon)
 
-            -- ชื่อ: ถอดรหัสทีละตัว (สุ่มตัวอักษรวนก่อนล็อกเป็นตัวจริง + เด้ง) · ไล่สีหมุน · คลื่นลอย · กระตุกแบบ glitch เป็นระยะ
-            local word = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 158), Size = UDim2.fromOffset(300, 42), BackgroundTransparency = 1, ZIndex = 3 }, stage)
+            -- ชื่อ TRIPLEX: ตัวอักษรละช่อง (เว้นช่องไฟแบบ Michroma) · ถอดรหัสทีละตัว · กระตุก glitch เป็นระยะ
+            local word = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 164), Size = UDim2.fromOffset(330, 34), BackgroundTransparency = 1, ZIndex = 3 }, stage)
             mk("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center,
-                VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 1) }, word)
-            local letters, lgrads, lscales = {}, {}, {}
-            local title = "TripleX"
+                VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 9) }, word)
+            local letters = {}
+            local title = "TRIPLEX"
             local GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#$%&@"
-            local tTop, tBot = deepen(th.A, 0.5), deepen(th.B, 0.5)
             for i = 1, #title do
-                local cell = mk("Frame", { Size = UDim2.fromOffset(0, 42), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, LayoutOrder = i }, word)
-                local l = lbl(cell, { Text = title:sub(i, i), TextSize = 38, W = "bold", Size = UDim2.fromOffset(0, 42), AutomaticSize = Enum.AutomaticSize.X,
-                    TextColor3 = white, TextTransparency = 1 })
-                engFont(l, Enum.FontWeight.ExtraBold)
-                lgrads[i] = mk("UIGradient", { Color = ColorSequence.new({ kp(0, tTop), kp(0.5, tBot), kp(1, tTop) }), Rotation = 20 + i * 6 }, l)
-                lscales[i] = mk("UIScale", {}, l)
-                letters[i] = { l = l, ch = title:sub(i, i), startAt = t0 + 0.3 + 0.06 * i, lockAt = t0 + 0.75 + 0.11 * i, locked = false, swapAt = 0 }
+                local l = lbl(word, { Text = title:sub(i, i), TextSize = 25, W = "bold", TextColor3 = PAPER, TextTransparency = 1, LayoutOrder = i,
+                    Size = UDim2.fromOffset(0, 34), AutomaticSize = Enum.AutomaticSize.X })
+                famFont(l, "Michroma", Enum.FontWeight.Regular)
+                letters[i] = { l = l, ch = title:sub(i, i), startAt = t0 + 0.25 + 0.05 * i, lockAt = t0 + 0.55 + 0.08 * i, locked = false, swapAt = 0 }
             end
-            local glitchAt, glitchEnd = t0 + 2.2, 0
-            -- เส้นคั่นไล่สี (จางปลายสองข้าง)
-            local sep = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 202), Size = UDim2.fromOffset(160, 2), BackgroundColor3 = white, BorderSizePixel = 0, ZIndex = 3 }, stage)
-            mk("UIGradient", { Color = ColorSequence.new(vA, vB), Transparency = NumberSequence.new({ nk(0, 1), nk(0.5, 0), nk(1, 1) }) }, sep)
-            local subT = lbl(stage, { Text = "R A G D O L L   M M A   ·   C O M B A T   H U B", TextSize = 10, W = "semi", TextColor3 = soft,
-                AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 207), Size = UDim2.fromOffset(330, 14), ZIndex = 3 })
-            engFont(subT, Enum.FontWeight.SemiBold)
+            local glitchAt, glitchEnd = t0 + 1.4, 0
+            local subT = lbl(stage, { Text = "R A G D O L L   M M A   ·   C O M B A T   H U B", TextSize = 9, TextColor3 = ASH,
+                AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 202), Size = UDim2.fromOffset(330, 14), ZIndex = 3 })
+            monoFont(subT, Enum.FontWeight.Medium)
 
-            -- แถบพลังงาน 20 ช่อง: เติมทีละช่อง ไล่สี A→B · ช่องที่กำลังชาร์จกะพริบ · แสงเรืองใต้แถบ · เพชรประกายที่ปลาย
-            local BAR_W, NCELL, CGAP = 316, 20, 3
+            -- แถบเส้นเดียว + ขีดทุก 10% (ติดสว่างเมื่อผ่าน) + แสงเรืองใต้เส้น
+            local BAR_W = 316
             local BAR_X = (CW - BAR_W) / 2
-            local CELL_W = (BAR_W - (NCELL - 1) * CGAP) / NCELL
-            local barHost = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 226), Size = UDim2.fromOffset(BAR_W, 12), BackgroundTransparency = 1, ZIndex = 3 }, stage)
-            local barGlow = mk("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(0, 0, 1, 12), BackgroundColor3 = white,
-                BackgroundTransparency = 0.7, BorderSizePixel = 0, ZIndex = 2 }, barHost)
+            local barHost = mk("Frame", { Position = UDim2.fromOffset(BAR_X, 230), Size = UDim2.fromOffset(BAR_W, 2), BackgroundColor3 = PAPER, BackgroundTransparency = 0.86, BorderSizePixel = 0, ZIndex = 3 }, stage)
+            local barGlow = mk("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(0, 0, 0, 8), BackgroundColor3 = PAPER, BackgroundTransparency = 0.86, BorderSizePixel = 0, ZIndex = 3 }, barHost)
             corner(barGlow, UDim.new(0.5, 0))
-            mk("UIGradient", { Color = ColorSequence.new(vA, vB) }, barGlow)
-            local trackC = vA:Lerp(white, 0.8)
-            local cells = {}
-            for i = 1, NCELL do
-                local c = mk("Frame", { Position = UDim2.fromOffset((i - 1) * (CELL_W + CGAP), 0), Size = UDim2.fromOffset(CELL_W, 12), BackgroundColor3 = trackC,
-                    BorderSizePixel = 0, ZIndex = 3 }, barHost)
-                corner(c, UDim.new(0, 3))
-                cells[i] = { f = c, col = vA:Lerp(vB, (i - 1) / (NCELL - 1)) }
+            local fill = mk("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = PAPER, BorderSizePixel = 0, ZIndex = 4 }, barHost)
+            local ticks = {}
+            for i = 1, 9 do
+                ticks[i] = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(i / 10, 0, 0.5, 0), Size = UDim2.fromOffset(1, 8), BackgroundColor3 = PAPER,
+                    BackgroundTransparency = 0.72, BorderSizePixel = 0, ZIndex = 5 }, barHost)
             end
-            local spark = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(10, 10), Rotation = 45,
-                BackgroundColor3 = white, BorderSizePixel = 0, ZIndex = 6 }, barHost)
-            local sparkS = mk("UIStroke", { Thickness = 2, Color = vB }, spark)
-            local cellWave = -1 -- เวลาเริ่มคลื่นแสงวิ่งผ่านทุกช่องตอนโหลดเสร็จ
+            local head = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.fromOffset(6, 6), Rotation = 45, BackgroundColor3 = PAPER, BorderSizePixel = 0, ZIndex = 6 }, barHost)
 
-            -- ข้อความขั้นตอน (วงหมุนเล็ก ๆ หน้าข้อความ · เลื่อนสลับขึ้นแบบเฟด) + เปอร์เซ็นต์
-            local MSG_Y = 244
-            local MSG_X = BAR_X + 18
-            local spin = mk("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromOffset(BAR_X + 1, MSG_Y + 8), Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, ZIndex = 3 }, stage)
-            corner(spin, UDim.new(0.5, 0))
-            local spinS = mk("UIStroke", { Thickness = 2.2, Color = vA }, spin)
-            local spinG = mk("UIGradient", { Transparency = NumberSequence.new({ nk(0, 0), nk(0.5, 0), nk(0.51, 1), nk(1, 1) }) }, spinS)
-            local msgA = lbl(stage, { Text = STEP0, TextSize = 13, W = "semi", TextColor3 = INK, TextXAlignment = Enum.TextXAlignment.Left,
-                Position = UDim2.fromOffset(MSG_X, MSG_Y), Size = UDim2.fromOffset(230, 16), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3 })
-            local msgB = lbl(stage, { Text = "", TextSize = 13, W = "semi", TextColor3 = INK, TextXAlignment = Enum.TextXAlignment.Left, TextTransparency = 1,
-                Position = UDim2.fromOffset(MSG_X, MSG_Y + 6), Size = UDim2.fromOffset(230, 16), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3 })
-            local pct = lbl(stage, { Text = "0%", TextSize = 16, W = "bold", TextColor3 = tA, TextXAlignment = Enum.TextXAlignment.Right,
+            -- ข้อความขั้นตอน (เลื่อนสลับขึ้นแบบเฟด) + เปอร์เซ็นต์
+            local MSG_Y = 242
+            local msgA = lbl(stage, { Text = STEP0, TextSize = 12, W = "semi", TextColor3 = PAPER, TextXAlignment = Enum.TextXAlignment.Left,
+                Position = UDim2.fromOffset(BAR_X, MSG_Y), Size = UDim2.fromOffset(240, 16), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3 })
+            local msgB = lbl(stage, { Text = "", TextSize = 12, W = "semi", TextColor3 = PAPER, TextXAlignment = Enum.TextXAlignment.Left, TextTransparency = 1,
+                Position = UDim2.fromOffset(BAR_X, MSG_Y + 6), Size = UDim2.fromOffset(240, 16), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3 })
+            local pct = lbl(stage, { Text = "0%", TextSize = 14, TextColor3 = PAPER, TextXAlignment = Enum.TextXAlignment.Right,
                 AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -BAR_X, 0, MSG_Y - 1), Size = UDim2.fromOffset(60, 18), ZIndex = 3 })
-            engFont(pct, Enum.FontWeight.ExtraBold)
+            monoFont(pct, Enum.FontWeight.Medium)
             local curMsg, front = STEP0, msgA
             local function setMsg(txt)
                 if txt == curMsg then return end
@@ -793,72 +680,36 @@ do
                 local old = front
                 front = (front == msgA) and msgB or msgA
                 front.Text = txt
-                front.Position = UDim2.fromOffset(MSG_X, MSG_Y + 6)
+                front.Position = UDim2.fromOffset(BAR_X, MSG_Y + 6)
                 front.TextTransparency = 1
-                local info = TweenInfo.new(0.28, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-                TS:Create(front, info, { Position = UDim2.fromOffset(MSG_X, MSG_Y), TextTransparency = 0 }):Play()
-                TS:Create(old, info, { Position = UDim2.fromOffset(MSG_X, MSG_Y - 6), TextTransparency = 1 }):Play()
+                local info = TweenInfo.new(0.24, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+                TS:Create(front, info, { Position = UDim2.fromOffset(BAR_X, MSG_Y), TextTransparency = 0 }):Play()
+                TS:Create(old, info, { Position = UDim2.fromOffset(BAR_X, MSG_Y - 6), TextTransparency = 1 }):Play()
             end
+            local tip = lbl(stage, { Text = TIPS[1], TextSize = 10, TextColor3 = ASH, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10),
+                Size = UDim2.new(1, -40, 0, 14), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 3 })
 
-            -- เคล็ดลับ: แคปซูลขาวโปร่ง
-            local tipPill = mk("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -10), Size = UDim2.new(1, -44, 0, 20),
-                BackgroundColor3 = white, BackgroundTransparency = 0.35, BorderSizePixel = 0, ZIndex = 3 }, stage)
-            corner(tipPill, UDim.new(0.5, 0))
-            mk("UIStroke", { Thickness = 1, Color = vA, Transparency = 0.7 }, tipPill)
-            local tip = lbl(tipPill, { Text = TIPS[1], TextSize = 11, TextColor3 = soft, Size = UDim2.new(1, -16, 1, 0), Position = UDim2.fromOffset(8, 0),
-                TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 4 })
+            -- แผ่นขาวกวาดเต็มการ์ด + READY (ตอนโหลดเสร็จ)
+            local wipe = mk("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = PAPER, BorderSizePixel = 0, ZIndex = 20 }, group)
+            local ready = lbl(group, { Text = "R E A D Y", TextSize = 22, TextColor3 = VOID, TextTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(300, 40), ZIndex = 21 })
+            famFont(ready, "Michroma", Enum.FontWeight.Regular)
 
-            -- ตรา READY (ซ่อนไว้ · ตอนเสร็จกระแทกลงกลางโลโก้)
-            local stamp = lbl(stage, { Text = "READY", TextSize = 30, W = "bold", TextColor3 = white, TextTransparency = 1, TextStrokeColor3 = tA, TextStrokeTransparency = 1,
-                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(160, 40), Rotation = -8, ZIndex = 9 })
-            engFont(stamp, Enum.FontWeight.Heavy) -- v41.1: เดิม FontWeight.Black (ไม่มีใน Roblox) → error ทั้งหน้าโหลด
-            local stampScale = mk("UIScale", { Scale = 2.4 }, stamp)
-
-            -- แสงวาบตอนโหลดเสร็จ
-            local flash = mk("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = vB:Lerp(white, 0.35), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 8 }, group)
-
-            -- ขอบการ์ดไล่สีหมุน (อยู่นอก CanvasGroup)
-            local borderF = mk("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = 5 }, root)
-            corner(borderF, UDim.new(0, 22))
-            local edge = mk("UIStroke", { Thickness = 3, Color = white, Transparency = 0 }, borderF)
-            local edgeG = mk("UIGradient", { Color = ColorSequence.new({ kp(0, vA), kp(0.5, vB), kp(1, vA) }) }, edge)
-
-            local shakeUntil = 0
-
-            -- ตอนโหลดเสร็จ: วงแหวนระเบิด 4 ชั้น + แสงวาบ + โลโก้เด้ง + ตรา READY + การ์ดสั่น + คลื่นแสงวิ่งผ่านแถบ
             burstFn = function()
-                for k = 1, 4 do
-                    task.delay((k - 1) * 0.12, function()
-                        if not gui then return end
-                        local b = mk("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(LCX, LCY), Size = UDim2.fromOffset(60, 60), BackgroundTransparency = 1, ZIndex = 7 }, stage)
-                        corner(b, UDim.new(0.5, 0))
-                        local bs = mk("UIStroke", { Thickness = 4, Color = (k % 2 == 1) and vA or vB }, b)
-                        local info = TweenInfo.new(0.8, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-                        TS:Create(b, info, { Size = UDim2.fromOffset(400, 400) }):Play()
-                        TS:Create(bs, info, { Transparency = 1 }):Play()
-                        task.delay(0.85, function() pcall(function() b:Destroy() end) end)
-                    end)
-                end
-                flash.BackgroundTransparency = 0.5
-                TS:Create(flash, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { BackgroundTransparency = 1 }):Play()
-                TS:Create(badgeScale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.25 }):Play()
-                task.delay(0.28, function()
-                    if gui then TS:Create(badgeScale, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { Scale = 1 }):Play() end
+                local wi = TweenInfo.new(0.26, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut)
+                TS:Create(wipe, wi, { Size = UDim2.fromScale(1, 1) }):Play()
+                task.delay(0.16, function()
+                    if gui then TS:Create(ready, TweenInfo.new(0.18, Enum.EasingStyle.Quad), { TextTransparency = 0 }):Play() end
                 end)
-                local sIn = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
-                TS:Create(stampScale, sIn, { Scale = 1 }):Play()
-                TS:Create(stamp, sIn, { TextTransparency = 0, TextStrokeTransparency = 0 }):Play()
-                pillT.Text = "READY · v41"
-                shakeUntil = os.clock() + 0.28
-                cellWave = os.clock()
+                discScale.Scale = 1.15
+                TS:Create(discScale, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+                tag.Text = "TRIPLEX / READY · v42"
             end
 
             -- ทางออก: หุบเป็นเส้นแนวนอน (ทีวีปิด) แล้วเส้นหดหาย
             exitFn = function()
                 local i1 = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
                 TS:Create(root, i1, { Size = UDim2.fromOffset(CW * 1.04, 3) }):Play()
-                TS:Create(halo, i1, { BackgroundTransparency = 1 }):Play()
-                TS:Create(halo2, i1, { BackgroundTransparency = 1 }):Play()
                 task.delay(0.22, function()
                     if not gui then return end
                     local i2 = TweenInfo.new(0.2, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
@@ -871,19 +722,17 @@ do
             ui = { scale = rootScale, base = baseScale }
             gui.Parent = parent
 
-            -- เข้า: เส้นวาบ → กางเป็นการ์ด → โลโก้หมุนขยายเข้า
-            TS:Create(group, TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { GroupTransparency = 0 }):Play()
-            TS:Create(root, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(CW, 4) }):Play()
+            -- เข้า: เส้นวาบ → กางเป็นการ์ด → เงาดำเลื่อนเผยโลโก้
+            TS:Create(group, TweenInfo.new(0.1, Enum.EasingStyle.Quad), { GroupTransparency = 0 }):Play()
+            TS:Create(root, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(CW, 3) }):Play()
             task.delay(0.16, function()
                 if not gui then return end
-                TS:Create(root, TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(CW, CH) }):Play()
-                TS:Create(rootScale, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = baseScale }):Play()
+                TS:Create(root, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Size = UDim2.fromOffset(CW, CH) }):Play()
             end)
-            task.delay(0.3, function()
+            task.delay(0.35, function()
                 if not gui then return end
-                TS:Create(embScale, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
-                emb.Rotation = -90
-                TS:Create(emb, TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Rotation = 0 }):Play()
+                TS:Create(moon, TweenInfo.new(1.1, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut), { Position = UDim2.fromOffset(LCX + 175, LCY) }):Play()
+                TS:Create(moonS, TweenInfo.new(1.1, Enum.EasingStyle.Quad), { Transparency = 1 }):Play()
             end)
 
             local tipI, tipT = 1, os.clock()
@@ -896,124 +745,51 @@ do
                     shown = shown + (goal - shown) * math.min(1, dt * 6)
                     if finished and goal >= 1 and shown > 0.985 then shown = 1 end
                     local s = math.clamp(shown, 0, 1)
+                    fill.Size = UDim2.fromScale(s, 1)
+                    barGlow.Size = UDim2.new(s, 0, 0, 8)
+                    head.Position = UDim2.fromScale(s, 0.5)
+                    for i, tk in ipairs(ticks) do tk.BackgroundTransparency = (s >= i / 10) and 0 or 0.72 end
                     pct.Text = ("%d%%"):format(math.floor(s * 100 + 0.5))
                     local txt = STEP0
                     for _, st in ipairs(steps) do if st.p <= shown + 0.004 then txt = st.text end end
                     setMsg(txt)
 
-                    -- แถบพลังงาน
-                    local filled = s * NCELL
-                    for i, c in ipairs(cells) do
-                        local a = math.clamp(filled - (i - 1), 0, 1)
-                        local col = trackC:Lerp(c.col, a)
-                        if a > 0 and a < 1 then col = col:Lerp(white, 0.25 + 0.25 * math.sin(now * 14)) end
-                        if cellWave >= 0 then
-                            local w = (now - cellWave) * 40 - i
-                            if w > 0 and w < 3 then col = col:Lerp(white, 0.7 * (1 - w / 3)) end
-                        end
-                        c.f.BackgroundColor3 = col
+                    rays.Rotation = (rays.Rotation + dt * 14) % 360
+                    local br = math.sin(now * 2.6)
+                    for k, r in ipairs(RINGS) do
+                        local d = r[2] + br * (k == 1 and 6 or k == 2 and 3 or 1)
+                        r[1].Size = UDim2.fromOffset(d, d)
                     end
-                    barGlow.Size = UDim2.new(s, 0, 1, 12)
-                    spark.Position = UDim2.new(s, 0, 0.5, 0)
-                    spark.Rotation = 45 + now * 180
-                    sparkS.Transparency = 0.1 + 0.4 * (0.5 + 0.5 * math.sin(now * 9))
+                    glowS.Transparency = 0.93 - 0.03 * br
+                    dot.BackgroundTransparency = (math.floor(now * 2) % 2 == 0) and 0 or 0.8
 
-                    -- วงแหวน / วงโคจร / พื้นหลัง
-                    rgA.Rotation = (rgA.Rotation + dt * 300) % 360
-                    rgB.Rotation = (rgB.Rotation - dt * 170) % 360
-                    rgC.Rotation = (rgC.Rotation + dt * 55) % 360
-                    bsG.Rotation = (bsG.Rotation + dt * 120) % 360
-                    orbit.Rotation = (now * 80) % 360
-                    orbit2.Rotation = (-now * 55) % 360
-                    bgG.Rotation = 65 + math.sin(now * 0.5) * 14
-                    edgeG.Rotation = (edgeG.Rotation + dt * 90) % 360
-                    haloG.Rotation = (haloG.Rotation + dt * 30) % 360
-                    topG.Offset = Vector2.new(math.sin(now * 1.6) * 0.35, 0)
-                    spinG.Rotation = (now * 400) % 360
-                    spinS.Color = finished and Color3.fromRGB(34, 197, 94) or vA
-                    if not fading then halo.BackgroundTransparency = 0.55 + math.sin(now * 2.4) * 0.08 end
-                    for i, g in ipairs(glows) do local gs = GLOW_SZ[i] + math.sin(now * 2 + i) * 7 g.Size = UDim2.fromOffset(gs, gs) end
-                    for i, r in ipairs(ripples) do
-                        local ph = ((now * 0.55) + (i - 1) / 3) % 1
-                        local rs = 100 + ph * 90
-                        r.f.Size = UDim2.fromOffset(rs, rs)
-                        r.s.Transparency = math.clamp(0.2 + ph * 0.8, 0, 1)
-                    end
-                    local ang = (now * 200) % 360
-                    for _, a in ipairs(radar) do a.f.Rotation = ang - a.lag end
-                    for i, b in ipairs(blobs) do
-                        b.f.Position = UDim2.fromOffset(b.x + math.sin(now * 0.45 + i * 2) * 26, b.y + math.cos(now * 0.38 + i) * 20)
-                    end
-                    local so = (now * 18) % STRIPE_GAP
-                    for _, st in ipairs(stripeList) do st.f.Position = UDim2.fromOffset(st.x + so, CH / 2) end
-                    for _, p in ipairs(parts) do
-                        p.f.Position = UDim2.fromOffset(p.x + math.sin(now * 0.8 + p.ph) * 7, (p.y0 - now * p.sp) % CH)
-                        p.f.BackgroundTransparency = 0.3 + 0.55 * (0.5 + 0.5 * math.sin(now * 2.2 + p.ph))
-                    end
-
-                    -- ประกายไฟฟ้า: เกิดสุ่มบนวงรัศมี 58-70 แนวสัมผัสวง แล้วจางใน 0.25 วิ
-                    if rnd:NextNumber() < dt * 12 then
-                        for _, sp in ipairs(sparks) do
-                            if now - sp.born > sp.life then
-                                local a = rnd:NextNumber() * math.pi * 2
-                                local r = rnd:NextNumber(58, 70)
-                                sp.born = now
-                                sp.f.Position = UDim2.fromOffset(LCX + math.cos(a) * r, LCY + math.sin(a) * r)
-                                sp.f.Rotation = math.deg(a)
-                                sp.f.Size = UDim2.fromOffset(2, rnd:NextInteger(6, 12))
-                                break
-                            end
-                        end
-                    end
-                    for _, sp in ipairs(sparks) do
-                        local age = now - sp.born
-                        sp.f.BackgroundTransparency = (age >= sp.life) and 1 or (age / sp.life)
-                    end
-
-                    dot.BackgroundTransparency = 0.5 + math.sin(now * 6) * 0.5
-                    if not finished then badgeScale.Scale = 1 + math.sin(now * 3.2) * 0.04 end
-
-                    -- ชื่อถอดรหัส + คลื่นลอย + glitch
+                    -- ชื่อถอดรหัส + glitch
                     local glitching = now >= glitchAt and now < glitchEnd
                     if now >= glitchEnd and now >= glitchAt then
-                        glitchAt = now + 2.4 + rnd:NextNumber() * 1.2
-                        glitchEnd = glitchAt + 0.12
+                        glitchAt = now + 1.6 + rnd:NextNumber() * 1.2
+                        glitchEnd = glitchAt + 0.1
                     end
-                    word.Position = glitching and UDim2.new(0.5, rnd:NextInteger(-3, 3), 0, 158 + rnd:NextInteger(-1, 1)) or UDim2.new(0.5, 0, 0, 158)
-                    for i, L in ipairs(letters) do
-                        lgrads[i].Rotation = (now * 70 + i * 24) % 360
+                    word.Position = glitching and UDim2.new(0.5, rnd:NextInteger(-3, 3), 0, 164) or UDim2.new(0.5, 0, 0, 164)
+                    for _, L in ipairs(letters) do
                         if not L.locked then
                             if now >= L.lockAt then
                                 L.locked = true
                                 L.l.Text = L.ch
                                 L.l.TextTransparency = 0
-                                lscales[i].Scale = 1.35
-                                TS:Create(lscales[i], TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
                             elseif now >= L.startAt then
-                                L.l.TextTransparency = 0.35
+                                L.l.TextTransparency = 0.4
                                 if now >= L.swapAt then
                                     L.swapAt = now + 0.05
                                     local k = rnd:NextInteger(1, #GLYPHS)
                                     L.l.Text = GLYPHS:sub(k, k)
                                 end
                             end
-                        else
-                            L.l.Position = UDim2.fromOffset(0, math.sin(now * 3 + i * 0.7) * 2.5)
-                            if glitching and rnd:NextNumber() < 0.5 then
-                                local k = rnd:NextInteger(1, #GLYPHS)
-                                L.l.Text = GLYPHS:sub(k, k)
-                            elseif L.l.Text ~= L.ch then
-                                L.l.Text = L.ch
-                            end
+                        elseif glitching and rnd:NextNumber() < 0.4 then
+                            local k = rnd:NextInteger(1, #GLYPHS)
+                            L.l.Text = GLYPHS:sub(k, k)
+                        elseif L.l.Text ~= L.ch then
+                            L.l.Text = L.ch
                         end
-                    end
-
-                    -- การ์ดสั่นตอนจบ
-                    if now < shakeUntil then
-                        local k = (shakeUntil - now) / 0.28
-                        root.Position = UDim2.new(0.5, rnd:NextInteger(-4, 4) * k, 0.5, rnd:NextInteger(-3, 3) * k)
-                    elseif root.Position ~= UDim2.fromScale(0.5, 0.5) then
-                        root.Position = UDim2.fromScale(0.5, 0.5)
                     end
 
                     -- HUD Ping / FPS (ค่าจริงจากเครื่อง)
@@ -1024,7 +800,6 @@ do
                         pcall(function() ms = lp:GetNetworkPing() * 1000 end)
                         hud.Text = ("PING %s  FPS %d"):format(ms and ("%dms"):format(math.floor(ms + 0.5)) or "--", math.floor(fpsAvg + 0.5))
                     end
-
                     if now - tipT > 2.2 then
                         tipT = now
                         tipI = tipI % #TIPS + 1
@@ -1034,7 +809,12 @@ do
                 end)
             end)
         end)
-        if not ok then warn("[TripleX] boot screen: " .. tostring(err)) gui = nil end
+        if not ok then
+            warn("[TripleX] boot screen: " .. tostring(err))
+            __txNotice("หน้าโหลดสร้างไม่สำเร็จ: " .. tostring(err), 10, true) -- v42: เห็นบนจอ (v41 เงียบ หาสาเหตุยาก)
+            if gui then pcall(function() gui:Destroy() end) end
+            gui = nil
+        end
     end
 
     -- p = 0..1, text = ข้อความขั้นตอน (ขึ้นเมื่อแถบวิ่งถึงจุดนั้น ไม่กระพริบผ่านเร็วเกินอ่าน)
@@ -1131,7 +911,7 @@ local function TXDashboard(ctx)
     local iconBox = new("Frame", { Size = UDim2.fromOffset(84, 84), Position = UDim2.fromOffset(14, 14), BackgroundColor3 = C.White, ZIndex = 3, Parent = card }, { corner(20) })
     local iconGrad = grad(iconBox, 45)
     local iconImg = new("ImageLabel", { Size = UDim2.new(1, -4, 1, -4), Position = UDim2.fromOffset(2, 2), BackgroundColor3 = C.Panel, ScaleType = Enum.ScaleType.Crop, ZIndex = 4, Parent = iconBox }, { corner(18) })
-    local iconFallback = text({ Text = "X", W = "bold", TextSize = 34, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = iconBox })
+    local iconFallback = text({ Text = "X", W = "bold", TextSize = 34, TextColor3 = C.Ink, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 5, Parent = iconBox })
 
     local titleL = text({ Text = info.name, W = "bold", TextSize = 18, TextColor3 = C.White, Size = UDim2.new(1, -190, 0, 22), Position = UDim2.fromOffset(112, 12),
         TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 5, Parent = card })
@@ -1733,11 +1513,12 @@ do
     local PLR = game:GetService("Players")
 
     MacUI.Themes = TX_THEMES
+    -- v42 Eclipse: ดำหมึก / ขาวกระดาษ / เทา · White = ขาวล้วนไว้เป็นฐานคูณสีของ UIGradient · Ink = ตัวหนังสือ/ไอคอนบนพื้นขาว
     local C = {
-        Bg = Color3.fromRGB(12, 14, 24), Panel = Color3.fromRGB(21, 25, 40), Row = Color3.fromRGB(31, 36, 56),
-        Stroke = Color3.fromRGB(58, 65, 94), Text = Color3.fromRGB(238, 241, 250), Sub = Color3.fromRGB(150, 158, 186),
-        Off = Color3.fromRGB(52, 58, 84), White = Color3.fromRGB(255, 255, 255),
-        Red = Color3.fromRGB(255, 95, 87), Yellow = Color3.fromRGB(254, 188, 46), Green = Color3.fromRGB(40, 200, 64),
+        Bg = Color3.fromRGB(13, 13, 16), Panel = Color3.fromRGB(20, 20, 24), Row = Color3.fromRGB(29, 29, 34),
+        Stroke = Color3.fromRGB(74, 74, 82), Text = Color3.fromRGB(243, 243, 239), Sub = Color3.fromRGB(139, 139, 147),
+        Off = Color3.fromRGB(44, 44, 50), White = Color3.fromRGB(255, 255, 255), Ink = Color3.fromRGB(13, 13, 16),
+        Red = Color3.fromRGB(214, 98, 98), Yellow = Color3.fromRGB(222, 188, 98), Green = Color3.fromRGB(124, 196, 142),
     }
     local ICONS = {
         activity = "📡", briefcase = "🗂", clipboard = "📋", code = "💻", house = "🏠", navigation = "🧭",
@@ -1796,6 +1577,23 @@ do
                 Rotation = i == 1 and 45 or -45, BackgroundColor3 = props.Color or C.Sub, BorderSizePixel = 0, Parent = h }, { corner(1) })
         end
         return h
+    end
+    -- v42: ไอคอนจาก sprite (TXF.iconSheet) · ไม่มี sprite → อีโมจิเดิม · คืนวัตถุไว้ย้อมสีด้วย tintIcon
+    local function iconImg(parent, n, size, col, z)
+        local cell = type(n) == "string" and TXF.ICON_CELLS[n]
+        local sheet = cell and TXF.iconSheet()
+        if sheet then
+            return new("ImageLabel", { Size = UDim2.fromOffset(size, size), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+                BackgroundTransparency = 1, Image = sheet, ImageRectOffset = Vector2.new(cell[1], cell[2]), ImageRectSize = Vector2.new(64, 64),
+                ImageColor3 = col or C.Text, ZIndex = z or 3, Parent = parent })
+        end
+        return text({ Text = icon(n), TextSize = math.floor(size * 0.85), TextColor3 = col or C.Text, TextXAlignment = Enum.TextXAlignment.Center,
+            Size = UDim2.fromScale(1, 1), ZIndex = z or 3, Parent = parent })
+    end
+    local function tintIcon(o, col, t)
+        if not o then return end
+        local prop = o:IsA("ImageLabel") and "ImageColor3" or "TextColor3"
+        if t then tween(o, t, { [prop] = col }) else o[prop] = col end
     end
 
     function MacUI:CreateWindow(cfg)
@@ -1872,16 +1670,28 @@ do
         W._screenGui, W._floatGui = gui, fgui
 
         local main = new("Frame", { Name = "Main", AnchorPoint = Vector2.zero, Position = UDim2.fromOffset(40, 20), Size = UDim2.fromOffset(lay.w, lay.h),
-            BackgroundColor3 = C.Bg, BackgroundTransparency = lay.glass, ClipsDescendants = true, Parent = gui }, { corner(18) })
-        local borderStroke = stroke(C.White, 0.15, 1.5)
+            BackgroundColor3 = C.Bg, BackgroundTransparency = lay.glass, ClipsDescendants = true, Parent = gui }, { corner(14) })
+        -- v42: ขอบ = เส้นขาวจาง + แถบสว่างแคบที่หมุน → แสงดาวหาง 2 จุดวิ่งรอบกรอบ
+        local borderStroke = stroke(C.White, 0, 1.5)
         borderStroke.Parent = main
-        local borderGrad = grad(borderStroke, 30)
-        conn(RS.Heartbeat, function(dt) if W._visible and not W._destroyed then borderGrad.Rotation = (borderGrad.Rotation + dt * 22) % 360 end end)
+        local NK = NumberSequenceKeypoint.new
+        local borderGrad = new("UIGradient", { Rotation = 30, Color = ColorSequence.new(C.White),
+            Transparency = NumberSequence.new({ NK(0, 0.84), NK(0.44, 0.84), NK(0.49, 0.05), NK(0.5, 0), NK(0.51, 0.05), NK(0.56, 0.84), NK(1, 0.84) }), Parent = borderStroke })
+        conn(RS.Heartbeat, function(dt) if W._visible and not W._destroyed then borderGrad.Rotation = (borderGrad.Rotation + dt * 40) % 360 end end)
+        -- มุมกรอบ 4 มุม (เส้นขาวรูปตัว L)
+        for _, cc in ipairs({ { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } }) do
+            local ax, ay = cc[1], cc[2]
+            local px, py = ax == 0 and 7 or -7, ay == 0 and 7 or -7
+            new("Frame", { AnchorPoint = Vector2.new(ax, ay), Position = UDim2.new(ax, px, ay, py), Size = UDim2.fromOffset(11, 1.5), BackgroundColor3 = C.White,
+                BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 60, Parent = main })
+            new("Frame", { AnchorPoint = Vector2.new(ax, ay), Position = UDim2.new(ax, px, ay, py), Size = UDim2.fromOffset(1.5, 11), BackgroundColor3 = C.White,
+                BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 60, Parent = main })
+        end
         local scale = new("UIScale", { Parent = main })
 
         -- พื้นหลังหลายชั้น: ภาพจาง ๆ + ไล่สีธีม + แสงด้านบน
         if cfg.BackgroundImage then
-            new("ImageLabel", { Name = "BgImage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = cfg.BackgroundImage, ImageTransparency = 0.9,
+            new("ImageLabel", { Name = "BgImage", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = cfg.BackgroundImage, ImageTransparency = 0.95, ImageColor3 = C.Sub,
                 ScaleType = Enum.ScaleType.Crop, ZIndex = 0, Parent = main })
         end
         local tint = new("Frame", { Name = "Tint", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.White, BackgroundTransparency = 0.91, BorderSizePixel = 0, ZIndex = 0, Parent = main })
@@ -1893,7 +1703,7 @@ do
         local top = new("Frame", { Name = "Top", Size = UDim2.new(1, 0, 0, 48), BackgroundTransparency = 1, Parent = main })
         local logo = new("Frame", { Size = UDim2.fromOffset(32, 32), Position = UDim2.fromOffset(12, 8), BackgroundColor3 = C.White, Parent = top }, { corner(10) })
         grad(logo, 45)
-        text({ Text = "X", W = "bold", TextSize = 19, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Parent = logo })
+        text({ Text = "X", W = "bold", TextSize = 19, TextColor3 = C.Ink, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Parent = logo })
         -- v39: โลโก้หัวหน้าต่าง = asset 137122243703538
         do
             local img = new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 3, Parent = logo }, { corner(10) })
@@ -1903,13 +1713,21 @@ do
                 tween(im, 0.35, { ImageTransparency = 0 })
             end)
         end
-        local titleL = text({ Text = cfg.Title or "TripleX", W = "bold", TextSize = 17, TextColor3 = C.White, Size = UDim2.fromOffset(120, 20), Position = UDim2.fromOffset(52, 5), Parent = top })
+        local titleL = text({ Text = string.upper(cfg.Title or "TripleX"), W = "bold", TextSize = 14, TextColor3 = C.White, Size = UDim2.fromOffset(150, 20), Position = UDim2.fromOffset(52, 6), Parent = top })
         grad(titleL, 0)
+        -- v42: หัวหน้าต่างใช้ Michroma (ฟอนต์กว้างแบบเทค) · ถอดออกจากทะเบียน TXF ไม่ให้ฟอนต์ Prompt ทับ
+        pcall(function() titleL.FontFace = Font.new("rbxasset://fonts/families/Michroma.json") TXF.reg[titleL] = nil end)
         local crumb = text({ Text = "หลัก", TextSize = 11, TextColor3 = C.Sub, Size = UDim2.new(0, 220, 0, 14), Position = UDim2.fromOffset(52, 26), TextTruncate = Enum.TextTruncate.AtEnd, Parent = top })
 
         local lights = new("Frame", { Size = UDim2.fromOffset(60, 14), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0), BackgroundTransparency = 1, Parent = top }, { list(Enum.FillDirection.Horizontal, 8) })
+        -- v42: ปุ่มหน้าต่างเป็นวงกลมกลวงขาวดำ (เดิมแดง/เหลือง/เขียวแบบ Mac) · แตะ/ชี้ = เติมขาว
         local function light(col, order)
-            return new("TextButton", { Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(14, 14), BackgroundColor3 = col, LayoutOrder = order, Parent = lights }, { corner(7) })
+            local b = new("TextButton", { Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(13, 13), BackgroundColor3 = C.White, BackgroundTransparency = 1,
+                LayoutOrder = order, Parent = lights }, { corner(7), stroke(C.Sub, 0, 1.5) })
+            conn(b.MouseEnter, function() tween(b, 0.12, { BackgroundTransparency = 0 }) end)
+            conn(b.MouseLeave, function() tween(b, 0.2, { BackgroundTransparency = 1 }) end)
+            conn(b.Activated, function() b.BackgroundTransparency = 0 tween(b, 0.35, { BackgroundTransparency = 1 }) end)
+            return b
         end
         local bRed, bYel, bGrn = light(C.Red, 1), light(C.Yellow, 2), light(C.Green, 3)
         local chip = new("Frame", { Name = "User", Size = UDim2.fromOffset(150, 32), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -86, 0.5, 0), BackgroundColor3 = C.Row, BackgroundTransparency = 0.3, Parent = top }, { corner(16), stroke(C.Stroke, 0.5) })
@@ -1930,9 +1748,17 @@ do
         new("Frame", { Size = UDim2.new(0, 1, 1, -16), Position = UDim2.new(0, 64, 0, 8), BackgroundColor3 = C.Stroke, BackgroundTransparency = 0.6, BorderSizePixel = 0, Parent = body })
         local content = new("Frame", { Name = "Content", Position = UDim2.fromOffset(65, 0), Size = UDim2.new(1, -65, 1, 0), BackgroundTransparency = 1, Parent = body })
         local searchBox = text({ Class = "TextBox", Size = UDim2.new(1, -20, 0, 28), Position = UDim2.fromOffset(10, 6), BackgroundColor3 = C.Row, BackgroundTransparency = 0.3,
-            Text = "", PlaceholderText = "🔍  ค้นหาในหน้านี้", PlaceholderColor3 = C.Sub, TextSize = 12, ClearTextOnFocus = false, Parent = content }, nil)
+            Text = "", PlaceholderText = "ค้นหาฟังก์ชันทุกแท็บ", PlaceholderColor3 = C.Sub, TextSize = 12, ClearTextOnFocus = false, Parent = content }, nil)
         corner(9).Parent = searchBox
-        pad(10, 10).Parent = searchBox
+        pad(30, 10).Parent = searchBox
+        local searchS = stroke(C.Stroke, 0.4)
+        searchS.Parent = searchBox
+        do
+            local ih = new("Frame", { Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(20, 13), BackgroundTransparency = 1, ZIndex = 5, Parent = content })
+            iconImg(ih, "search", 14, C.Sub, 5)
+        end
+        conn(searchBox.Focused, function() tween(searchS, 0.15, { Color = C.White, Transparency = 0 }) end)
+        conn(searchBox.FocusLost, function() tween(searchS, 0.2, { Color = C.Stroke, Transparency = 0.4 }) end)
         local pages = new("Frame", { Name = "Pages", Position = UDim2.fromOffset(0, 38), Size = UDim2.new(1, 0, 1, -38), BackgroundTransparency = 1, Parent = content })
 
         -- ===== ส่วนท้าย: วันที่ · สถานะสด · ธีม =====
@@ -2051,53 +1877,84 @@ do
         -- ===== แสดง / ซ่อน / สลับ (มีแอนิเมชัน) =====
         function W:IsVisible() return W._visible end
         function W:GetLayout() return lay end
+        -- v42: เปิด = พุ่งออกจากปุ่มลอย + ม่านดำเปิดจากซ้าย (มีเส้นขาวที่ขอบม่าน) · ปิด = ม่านปิดแล้วหดกลับเข้าปุ่มลอย
+        local function floatPoint()
+            if lay.fx and lay.fy then return lay.fx, lay.fy end
+            local vp = viewport()
+            return 40, vp.Y * 0.5
+        end
+        local curtainF = new("Frame", { Name = "Curtain", AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromScale(0, 1),
+            BackgroundColor3 = C.Bg, BorderSizePixel = 0, ZIndex = 200, Visible = false, Parent = main })
+        new("Frame", { Size = UDim2.new(0, 2, 1, 0), BackgroundColor3 = C.White, BorderSizePixel = 0, ZIndex = 201, Parent = curtainF })
+        local animTok = 0
+        local function openFx(dur)
+            animTok += 1
+            local my = animTok
+            W._animating = true
+            gui.Enabled = true
+            pcall(function() W:_layout() end)
+            local tx, ty = main.Position.X.Offset, main.Position.Y.Offset
+            local fx, fy = floatPoint()
+            main.Position = UDim2.fromOffset(fx, fy)
+            scale.Scale = W._scale * 0.12
+            curtainF.Visible = true
+            curtainF.Size = UDim2.fromScale(1, 1)
+            tween(main, dur, { Position = UDim2.fromOffset(tx, ty) }, Enum.EasingStyle.Quint)
+            tween(scale, dur, { Scale = W._scale }, Enum.EasingStyle.Back)
+            task.delay(dur * 0.45, function()
+                if my ~= animTok then return end
+                tween(curtainF, 0.38, { Size = UDim2.fromScale(0, 1) }, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut)
+            end)
+            task.delay(dur * 0.45 + 0.42, function()
+                if my ~= animTok then return end
+                curtainF.Visible = false
+                W._animating = false
+                if W._visible and not W._destroyed then scale.Scale = W._scale main.Position = UDim2.fromOffset(tx, ty) end
+            end)
+        end
         function W:Show()
             if W._destroyed or W._gate then return end
             W._visible = true
-            W._animating = true
-            gui.Enabled = true
-            scale.Scale = W._scale * 0.9
-            tween(scale, 0.25, { Scale = W._scale }, Enum.EasingStyle.Back)
-            task.delay(0.28, function() W._animating = false if W._visible then scale.Scale = W._scale end end)
+            openFx(0.42)
         end
         function W:Hide()
             if W._destroyed or not W._visible then return end
             W._visible = false
+            animTok += 1
+            local my = animTok
             W._animating = true
-            tween(scale, 0.16, { Scale = W._scale * 0.9 })
-            task.delay(0.17, function()
+            local tx, ty = main.Position.X.Offset, main.Position.Y.Offset
+            curtainF.Visible = true
+            curtainF.Size = UDim2.fromScale(0, 1)
+            tween(curtainF, 0.18, { Size = UDim2.fromScale(1, 1) }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+            task.delay(0.16, function()
+                if my ~= animTok then return end
+                local fx, fy = floatPoint()
+                tween(main, 0.24, { Position = UDim2.fromOffset(fx, fy) }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+                tween(scale, 0.24, { Scale = W._scale * 0.1 }, Enum.EasingStyle.Quint, Enum.EasingDirection.In)
+            end)
+            task.delay(0.42, function()
+                if my ~= animTok then return end
                 W._animating = false
-                if not W._visible then gui.Enabled = false scale.Scale = W._scale end
+                curtainF.Visible = false
+                if not W._visible then gui.Enabled = false scale.Scale = W._scale main.Position = UDim2.fromOffset(tx, ty) end
             end)
         end
         function W:Toggle() if W._visible then W:Hide() else W:Show() end end
-        -- v38: เปิดหน้าต่างครั้งแรกหลังหน้าโหลดจบ (StartHidden) · ม่านเฟด + แสงกวาด + เด้งเข้า + ทยอยแสดงแจ้งเตือนที่ค้างคิว
+        -- เปิดครั้งแรกหลังหน้าโหลดจบ (StartHidden) · นับจำนวนฟังก์ชันใส่ช่องค้นหา · ทยอยแสดงแจ้งเตือนที่ค้างคิว
         function W:Reveal()
             if W._destroyed or not W._gate then return end
             W._gate = false
             W._visible = true
-            W._animating = true
-            pcall(function() W:_layout() end)
-            gui.Enabled = true
             fgui.Enabled = true
-            scale.Scale = W._scale * 0.84
-            main.BackgroundTransparency = 1
-            borderStroke.Transparency = 1
-            tween(scale, 0.6, { Scale = W._scale }, Enum.EasingStyle.Back)
-            tween(main, 0.5, { BackgroundTransparency = lay.glass })
-            tween(borderStroke, 0.7, { Transparency = 0.15 })
-            local curtain = new("Frame", { Name = "Curtain", Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.Bg, BackgroundTransparency = 0, BorderSizePixel = 0, ZIndex = 200, Parent = main }, { corner(18) })
-            local sweep = new("Frame", { Name = "Sweep", Size = UDim2.new(0, 90, 2, 0), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -120, 0.5, 0), Rotation = 14,
-                BackgroundColor3 = C.White, BorderSizePixel = 0, ZIndex = 201, Parent = main })
-            new("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.7), NumberSequenceKeypoint.new(1, 1) }), Parent = sweep })
-            tween(curtain, 0.55, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad)
-            tween(sweep, 0.9, { Position = UDim2.new(1, 40, 0.5, 0) }, Enum.EasingStyle.Quad)
-            task.delay(0.95, function() pcall(function() curtain:Destroy() end) pcall(function() sweep:Destroy() end) end)
-            task.delay(0.65, function() W._animating = false if W._visible and not W._destroyed then scale.Scale = W._scale end end)
-            task.delay(0.6, function()
+            local n = 0
+            for _, T in ipairs(W._tabs) do for _, r in ipairs(T._rows) do if r.name ~= "" then n += 1 end end end
+            searchBox.PlaceholderText = ("ค้นหาฟังก์ชันทุกแท็บ (%d)"):format(n)
+            openFx(0.55)
+            task.delay(0.75, function()
                 local q = W._nq
                 W._nq = {}
-                for i, n in ipairs(q) do task.delay((i - 1) * 0.22, function() W:Notify(n) end) end
+                for i, nn in ipairs(q) do task.delay((i - 1) * 0.22, function() W:Notify(nn) end) end
             end)
         end
         conn(bRed.Activated, function() W:Hide() W:Notify({ Type = "Info", Title = "ซ่อนหน้าต่าง", Content = "แตะปุ่มลอยหรือกดปุ่มลัดเพื่อเปิดอีกครั้ง", Duration = 3 }) end)
@@ -2149,15 +2006,57 @@ do
             end)
         end
 
-        -- ===== ค้นหา (กรองแถวในหน้าที่เปิดอยู่) =====
+        -- ===== v42: ค้นหาฟังก์ชันทุกแท็บ · แตะผลลัพธ์ = ไปแท็บนั้น + กางส่วนที่พับ + เลื่อนถึง + กะพริบ =====
         function W:Search() end
+        local resF = new("ScrollingFrame", { Name = "SearchResults", Position = UDim2.fromOffset(10, 37), Size = UDim2.new(1, -20, 0, 0), BackgroundColor3 = C.Panel,
+            BorderSizePixel = 0, Visible = false, ZIndex = 80, ScrollBarThickness = 2, ScrollBarImageColor3 = C.Sub, CanvasSize = UDim2.new(),
+            AutomaticCanvasSize = Enum.AutomaticSize.Y, Parent = content }, { corner(10), stroke(C.Stroke, 0.1), list(Enum.FillDirection.Vertical, 2), pad(4, 4, 4, 4) })
+        function W:_jump(T, r)
+            searchBox.Text = ""
+            resF.Visible = false
+            if T._groupSelect then T._groupSelect() end
+            T._select(true)
+            if r.expand then pcall(r.expand) end
+            task.delay(0.15, function()
+                if not (r.frame and r.frame.Parent) then return end
+                local pg = T._page
+                local y = r.frame.AbsolutePosition.Y - pg.AbsolutePosition.Y + pg.CanvasPosition.Y - 24
+                tween(pg, 0.35, { CanvasPosition = Vector2.new(0, math.max(0, y)) })
+                r.frame.BackgroundColor3 = C.White
+                r.frame.BackgroundTransparency = 0.7
+                task.delay(0.4, function() if r.frame.Parent then tween(r.frame, 0.9, { BackgroundTransparency = 1 }, Enum.EasingStyle.Quad) end end)
+            end)
+        end
+        local resBtns = {}
         conn(searchBox:GetPropertyChangedSignal("Text"), function()
-            local q = searchBox.Text:lower()
-            local t = W._current
-            if not t then return end
-            for _, r in ipairs(t._rows) do
-                if r.frame.Parent then r.frame.Visible = (q == "") or r.key:find(q, 1, true) ~= nil end
+            for _, b in ipairs(resBtns) do pcall(function() b:Destroy() end) end
+            resBtns = {}
+            local q = searchBox.Text:lower():gsub("^%s+", ""):gsub("%s+$", "")
+            if q == "" then resF.Visible = false return end
+            local n = 0
+            for _, T in ipairs(W._tabs) do
+                for _, r in ipairs(T._rows) do
+                    if n >= 8 then break end
+                    if r.name ~= "" and (r.key:find(q, 1, true) or (T._path or ""):lower():find(q, 1, true)) then
+                        n += 1
+                        local b = new("TextButton", { Text = "", AutoButtonColor = false, Size = UDim2.new(1, 0, 0, 30), BackgroundColor3 = C.White, BackgroundTransparency = 1,
+                            LayoutOrder = n, ZIndex = 81, Parent = resF }, { corner(7) })
+                        local nm = text({ Text = r.name, TextSize = 12, Size = UDim2.new(0.62, -10, 1, 0), Position = UDim2.fromOffset(8, 0), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 82, Parent = b })
+                        local wh = text({ Text = T._path or "", TextSize = 10, TextColor3 = C.Sub, TextXAlignment = Enum.TextXAlignment.Right, Size = UDim2.new(0.38, -8, 1, 0),
+                            AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 0), TextTruncate = Enum.TextTruncate.AtEnd, ZIndex = 82, Parent = b })
+                        b.MouseEnter:Connect(function() b.BackgroundTransparency = 0 nm.TextColor3 = C.Ink wh.TextColor3 = C.Ink end)
+                        b.MouseLeave:Connect(function() b.BackgroundTransparency = 1 nm.TextColor3 = C.Text wh.TextColor3 = C.Sub end)
+                        b.Activated:Connect(function() W:_jump(T, r) end)
+                        resBtns[#resBtns + 1] = b
+                    end
+                end
             end
+            if n == 0 then
+                resBtns[#resBtns + 1] = text({ Text = "ไม่พบฟังก์ชันที่ตรงกับ \"" .. searchBox.Text .. "\"", TextSize = 11, TextColor3 = C.Sub, Size = UDim2.new(1, -8, 0, 28),
+                    Position = UDim2.fromOffset(8, 0), ZIndex = 82, Parent = resF })
+            end
+            resF.Size = UDim2.new(1, -20, 0, math.min(math.max(n, 1), 6) * 32 + 8)
+            resF.Visible = true
         end)
 
         -- ===== หน้า (ใช้ร่วมกันทั้งแท็บเดี่ยวและหน้าย่อยในกลุ่ม) =====
@@ -2199,7 +2098,7 @@ do
                 local stripeG = grad(stripe, 90)
                 local chipI = new("Frame", { Size = UDim2.fromOffset(20, 20), BackgroundColor3 = C.White, BackgroundTransparency = 0.45, Parent = f }, { corner(7) })
                 grad(chipI, 45, NumberSequence.new(0.35, 0.6))
-                text({ Text = icon(cc.Icon), TextSize = 12, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Parent = chipI })
+                iconImg(chipI, cc.Icon, 13, C.Ink, 3)
                 text({ Text = tostring(cc.Title or ""), TextSize = 10, TextColor3 = C.Sub, Size = UDim2.new(1, -26, 0, 20), Position = UDim2.fromOffset(26, 0), TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
                 local v = text({ Text = tostring(cc.Value or ""), W = "bold", TextSize = 13, Size = UDim2.new(1, 0, 0, 18), Position = UDim2.fromOffset(0, 22), TextTruncate = Enum.TextTruncate.AtEnd, Parent = f })
                 accent(v, "TextColor3", "A")
@@ -2234,7 +2133,7 @@ do
                 grad(headLine, 0, NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.6, 0.6), NumberSequenceKeypoint.new(1, 1) }))
                 local ib = new("Frame", { Size = UDim2.fromOffset(26, 26), Position = UDim2.fromOffset(12, 8), BackgroundColor3 = C.White, Parent = head }, { corner(8) })
                 grad(ib, 45)
-                text({ Text = icon(sc.Icon), TextSize = 13, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), Parent = ib })
+                iconImg(ib, sc.Icon, 16, C.Ink, 3)
                 text({ Text = tostring(sc.Name or ""), W = "bold", TextSize = 13, Size = UDim2.new(1, -78, 1, 0), Position = UDim2.fromOffset(46, 0), TextTruncate = Enum.TextTruncate.AtEnd, Parent = head })
                 local chev = chevron(head, { Position = UDim2.new(1, -21, 0.5, 0) })
                 local bodyF = new("Frame", { Name = "Body", Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = 1, Parent = f }, { list(Enum.FillDirection.Vertical, 0) })
@@ -2246,6 +2145,7 @@ do
                 end
                 applyCollapse(false)
                 conn(head.Activated, function() collapsed = not collapsed applyCollapse(true) end)
+                local function expandSec() if collapsed then collapsed = false applyCollapse(true) end end
 
                 local order = 0
                 local function sep()
@@ -2265,7 +2165,7 @@ do
                         conn(nl.Activated, function() dl.Visible = not dl.Visible end)
                     end
                     local right = new("Frame", { Size = UDim2.fromOffset(rightW or 0, 24), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0), BackgroundTransparency = 1, Parent = r })
-                    T._rows[#T._rows + 1] = { frame = r, key = tostring(name or ""):lower() .. " " .. tostring(desc or ""):lower() }
+                    T._rows[#T._rows + 1] = { frame = r, key = tostring(name or ""):lower() .. " " .. tostring(desc or ""):lower(), name = tostring(name or ""), expand = expandSec }
                     return r, right, stack, nl
                 end
                 local function reg(id, get, set) if type(id) == "string" and id ~= "" then W._elements[id] = { get = get, set = set } end end
@@ -2281,12 +2181,13 @@ do
                     local swS = stroke(C.White, 1, 2)
                     swS.Parent = sw
                     grad(swS, 0)
-                    local knob = new("Frame", { Size = UDim2.fromOffset(20, 20), Position = UDim2.fromOffset(2, 2), BackgroundColor3 = C.White, ZIndex = 3, Parent = sw }, { corner(10) })
+                    local knob = new("Frame", { Size = UDim2.fromOffset(20, 20), Position = UDim2.fromOffset(2, 2), BackgroundColor3 = C.Sub, ZIndex = 3, Parent = sw }, { corner(10) })
                     local function paint(anim)
-                        local goalK = { Position = val and UDim2.fromOffset(22, 2) or UDim2.fromOffset(2, 2) }
+                        -- v42: เปิด = พื้นขาว ปุ่มกลมดำ · ปิด = พื้นเทาเข้ม ปุ่มกลมเทา
+                        local goalK = { Position = val and UDim2.fromOffset(22, 2) or UDim2.fromOffset(2, 2), BackgroundColor3 = val and C.Ink or C.Sub }
                         local goalO = { BackgroundTransparency = val and 0 or 1 }
                         local goalS = val and 0.25 or 1
-                        if anim then tween(knob, 0.2, goalK, Enum.EasingStyle.Back) tween(on, 0.18, goalO) tween(swS, 0.2, { Transparency = goalS }) else knob.Position = goalK.Position on.BackgroundTransparency = goalO.BackgroundTransparency swS.Transparency = goalS end
+                        if anim then tween(knob, 0.2, goalK, Enum.EasingStyle.Back) tween(on, 0.18, goalO) tween(swS, 0.2, { Transparency = goalS }) else knob.Position = goalK.Position knob.BackgroundColor3 = goalK.BackgroundColor3 on.BackgroundTransparency = goalO.BackgroundTransparency swS.Transparency = goalS end
                     end
                     paint(false)
                     local hit = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.new(1, 16, 1, 12), Position = UDim2.fromOffset(-8, -6), ZIndex = 5, Parent = sw })
@@ -2450,7 +2351,7 @@ do
                     -- ลูกศรชี้ขวาวาดจากแท่ง (ไม่พึ่งตัวอักษรพิเศษ)
                     for i = 1, 2 do
                         new("Frame", { Size = UDim2.fromOffset(7, 2), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(i == 1 and 10 or 10, i == 1 and 8 or 14),
-                            Rotation = i == 1 and 45 or -45, BackgroundColor3 = C.White, BorderSizePixel = 0, Parent = go }, { corner(1) })
+                            Rotation = i == 1 and 45 or -45, BackgroundColor3 = C.Ink, BorderSizePixel = 0, Parent = go }, { corner(1) })
                     end
                     local hit = new("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = C.White, BackgroundTransparency = 1, Size = UDim2.new(1, 28, 1, 18), Position = UDim2.fromOffset(-14, -9), ZIndex = 4, Parent = r })
                     conn(hit.Activated, function()
@@ -2470,7 +2371,7 @@ do
                     local p = new("Frame", { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundTransparency = 1, LayoutOrder = order, Parent = bodyF }, { pad(14, 14, 8, 10), list(Enum.FillDirection.Vertical, 3) })
                     local tl = text({ Text = tostring(c.Title or ""), W = "bold", TextSize = 12, TextWrapped = true, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1, Parent = p })
                     local cl = text({ Text = tostring(c.Content or ""), TextSize = 11, TextColor3 = C.Sub, TextWrapped = true, Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, Parent = p })
-                    T._rows[#T._rows + 1] = { frame = p, key = (tostring(c.Title or "") .. " " .. tostring(c.Content or "")):lower() }
+                    T._rows[#T._rows + 1] = { frame = p, key = (tostring(c.Title or "") .. " " .. tostring(c.Content or "")):lower(), name = tostring(c.Title or ""), expand = expandSec }
                     return { SetContent = function(_, x) cl.Text = tostring(x) end, SetTitle = function(_, x) tl.Text = tostring(x) end, SetDesc = function(_, x) cl.Text = tostring(x) end }
                 end
 
@@ -2518,18 +2419,19 @@ do
             local btn = new("TextButton", { Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(58, 56), BackgroundTransparency = 1, LayoutOrder = railCount * 2 + 1, Parent = rail })
             local bar = new("Frame", { Size = UDim2.fromOffset(3, 0), AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, -4, 0, 18), BackgroundColor3 = C.White, BorderSizePixel = 0, Parent = btn }, { corner(2) })
             grad(bar, 90)
-            local box = new("Frame", { Size = UDim2.fromOffset(36, 36), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 1), BackgroundColor3 = C.Row, Parent = btn }, { corner(12) })
-            local boxFill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.White, BackgroundTransparency = 1, Parent = box }, { corner(12) })
-            grad(boxFill, 45)
-            text({ Text = icon(tc.Icon), TextSize = 18, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 3, Parent = box })
+            -- v42: แผ่นขาวกวาดเข้าจากซ้ายตอนเลือก · ไอคอนเส้นเทา → ดำบนขาว
+            local box = new("Frame", { Size = UDim2.fromOffset(36, 36), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 1), BackgroundColor3 = C.Row, Parent = btn }, { corner(10) })
+            local boxFill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.White, BackgroundTransparency = 0, BorderSizePixel = 0, Parent = box }, { corner(10) })
+            local ic = iconImg(box, tc.Icon, 20, C.Sub, 3)
             local lbl = text({ Text = tc.Short or tc.Name or "", W = "semi", TextSize = 9, TextColor3 = C.Sub, TextXAlignment = Enum.TextXAlignment.Center, TextTruncate = Enum.TextTruncate.AtEnd,
                 Size = UDim2.new(1, 0, 0, 12), Position = UDim2.fromOffset(0, 41), Parent = btn })
-            return btn, bar, boxFill, lbl
+            return btn, bar, boxFill, lbl, ic
         end
 
         local function deselectAll()
             for _, e in ipairs(W._railItems or {}) do
-                e.box.BackgroundTransparency = 1
+                tween(e.box, 0.2, { Size = UDim2.fromScale(0, 1) }, Enum.EasingStyle.Quart)
+                tintIcon(e.icon, C.Sub, 0.15)
                 e.lbl.TextColor3 = C.Sub
                 tween(e.bar, 0.18, { Size = UDim2.fromOffset(3, 0) })
                 if e.frame then e.frame.Visible = false end
@@ -2537,8 +2439,13 @@ do
             end
         end
         W._railItems = {}
+        local function slideIn(f)
+            f.Position = UDim2.fromOffset(0, 14)
+            tween(f, 0.32, { Position = UDim2.fromOffset(0, 0) })
+        end
         local function markSelected(e)
-            e.box.BackgroundTransparency = 0
+            tween(e.box, 0.28, { Size = UDim2.fromScale(1, 1) }, Enum.EasingStyle.Quart)
+            tintIcon(e.icon, C.Ink, 0.2)
             e.lbl.TextColor3 = C.Text
             tween(e.bar, 0.22, { Size = UDim2.fromOffset(3, 24) }, Enum.EasingStyle.Back)
         end
@@ -2546,13 +2453,15 @@ do
         -- แท็บเดี่ยว
         function W:Tab(tc)
             tc = tc or {}
-            local btn, bar, boxFill, lbl = railButton(tc)
+            local btn, bar, boxFill, lbl, ic = railButton(tc)
             local T = makePage(pages, tc.Name or "Tab")
-            local e = { box = boxFill, lbl = lbl, bar = bar, page = T }
+            T._path = tostring(tc.Name or "")
+            local e = { box = boxFill, lbl = lbl, bar = bar, page = T, icon = ic }
             W._railItems[#W._railItems + 1] = e
             local function select()
                 deselectAll()
                 T._page.Visible = true
+                slideIn(T._page)
                 markSelected(e)
                 crumb.Text = tostring(tc.Name or "")
                 W._current = T
@@ -2568,39 +2477,54 @@ do
         -- กลุ่มแท็บ: ปุ่มเดียวในแถบซ้าย มีแถบหน้าย่อยด้านบน (รวมระบบต่อสู้ทั้งหมดไว้ที่เดียว)
         function W:Group(gc)
             gc = gc or {}
-            local btn, bar, boxFill, lbl = railButton(gc)
+            local btn, bar, boxFill, lbl, ic = railButton(gc)
             local gframe = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Visible = false, Parent = pages })
             local sub = new("ScrollingFrame", { Size = UDim2.new(1, 0, 0, 32), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 0,
                 CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.X, ScrollingDirection = Enum.ScrollingDirection.X, Parent = gframe },
                 { list(Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center), pad(10, 10, 2, 2) })
             local host = new("Frame", { Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 1, -34), BackgroundTransparency = 1, Parent = gframe })
             local G = { _subs = {}, _active = nil }
-            local e = { box = boxFill, lbl = lbl, bar = bar, frame = gframe }
+            local e = { box = boxFill, lbl = lbl, bar = bar, frame = gframe, icon = ic }
             W._railItems[#W._railItems + 1] = e
             local function selectGroup()
                 deselectAll()
                 gframe.Visible = true
+                slideIn(gframe)
                 markSelected(e)
                 if G._active then G._active._select(true) end
             end
             conn(btn.Activated, selectGroup)
             function G:Page(name, pic)
                 local T = makePage(host, name, true)
+                -- v42: แท็บย่อย = ไอคอนเส้น + ชื่อ · เลือกแล้วแผ่นขาวกวาดเข้า ตัวหนังสือ/ไอคอนเป็นดำ
                 local sb = new("TextButton", { Text = "", AutoButtonColor = false, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundColor3 = C.Row, BackgroundTransparency = 0.2,
-                    LayoutOrder = #G._subs + 1, Parent = sub }, { corner(13), pad(12, 12, 0, 0) })
-                local sfill = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = C.White, BackgroundTransparency = 1, ZIndex = 1, Parent = sb }, { corner(13) })
-                grad(sfill, 20)
-                local st = text({ Text = (pic and (icon(pic) .. " ") or "") .. tostring(name), W = "semi", TextSize = 11, TextColor3 = C.Sub, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 3, Parent = sb })
-                T._sb, T._sfill, T._st = sb, sfill, st
+                    LayoutOrder = #G._subs + 1, Parent = sub }, { corner(8) })
+                local sfill = new("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = C.White, BorderSizePixel = 0, ZIndex = 1, Parent = sb }, { corner(8) })
+                local inner = new("Frame", { Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, BackgroundTransparency = 1, ZIndex = 2, Parent = sb },
+                    { pad(10, 12, 0, 0), list(Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center) })
+                local sic
+                if pic then
+                    local ih = new("Frame", { Size = UDim2.fromOffset(14, 14), BackgroundTransparency = 1, LayoutOrder = 1, ZIndex = 3, Parent = inner })
+                    sic = iconImg(ih, pic, 14, C.Sub, 3)
+                end
+                local st = text({ Text = tostring(name), W = "semi", TextSize = 11, TextColor3 = C.Sub, Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, ZIndex = 3, LayoutOrder = 2, Parent = inner })
+                T._sb, T._sfill, T._st, T._sic = sb, sfill, st, sic
+                T._path = tostring(gc.Name or gc.Short or "") .. " › " .. tostring(name)
+                T._groupSelect = function() selectGroup() end
                 function T._select(skipClear)
                     for _, o in ipairs(G._subs) do
-                        o._page.Visible = false
-                        o._sfill.BackgroundTransparency = 1
-                        o._st.TextColor3 = C.Sub
+                        if o ~= T then
+                            o._page.Visible = false
+                            tween(o._sfill, 0.2, { Size = UDim2.fromScale(0, 1) }, Enum.EasingStyle.Quart)
+                            o._st.TextColor3 = C.Sub
+                            tintIcon(o._sic, C.Sub)
+                        end
                     end
+                    if not T._page.Visible then slideIn(T._page) end
                     T._page.Visible = true
-                    sfill.BackgroundTransparency = 0
-                    st.TextColor3 = C.White
+                    tween(sfill, 0.28, { Size = UDim2.fromScale(1, 1) }, Enum.EasingStyle.Quart)
+                    st.TextColor3 = C.Ink
+                    tintIcon(sic, C.Ink)
                     G._active = T
                     W._current = T
                     crumb.Text = tostring(gc.Name or gc.Short or "") .. "  ›  " .. tostring(name)
@@ -2642,16 +2566,25 @@ do
 
         -- ===== ปุ่มลอย: แตะ = เปิด/ปิดหน้าต่าง · ลาก = ย้าย (ดูดขอบซ้าย/ขวา) =====
         do
-            local SZ = 54
+            -- v42 Eclipse Bezel: ขีดหน้าปัด 24 ขีด (ยาวทุก 6 ขีด) หมุนช้า · เสี้ยวแสงขาวโคจรสวนทาง · หน้าต่างเปิด = เสี้ยวกางเป็นวงเต็ม
+            local SZ = 60
             local fb = new("Frame", { Name = "TripleXFloat", Size = UDim2.fromOffset(SZ, SZ), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, Parent = fgui })
             local fscale = new("UIScale", { Parent = fb })
-            local ringF = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = fb }, { corner(SZ) })
-            local ringS = new("UIStroke", { Thickness = 2.5, Color = C.White, Parent = ringF })
-            local ringG = grad(ringS, 0)
-            local core = new("Frame", { Size = UDim2.fromOffset(SZ - 10, SZ - 10), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = C.White, Parent = fb }, { corner(SZ) })
-            local coreG = grad(core, 45)
-            local xl = text({ Text = "X", W = "bold", TextSize = 24, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = core })
-            -- v39: รูปปุ่มลอย = asset 137122243703538 (ซ่อนตัว X เมื่อรูปโหลดสำเร็จ · ไม่ซ่อนพื้นไล่สีด้านหลัง)
+            local bezel = new("Frame", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Parent = fb })
+            for i = 0, 23 do
+                local major = i % 6 == 0
+                local holder = new("Frame", { Size = UDim2.fromScale(1, 1), Rotation = i * 15, BackgroundTransparency = 1, Parent = bezel })
+                new("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(major and 2 or 1.5, major and 6 or 4),
+                    BackgroundColor3 = C.White, BackgroundTransparency = major and 0 or 0.6, BorderSizePixel = 0, Parent = holder })
+            end
+            local cres = new("Frame", { Size = UDim2.fromOffset(SZ - 12, SZ - 12), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundTransparency = 1, Parent = fb }, { corner(SZ) })
+            local cresS = new("UIStroke", { Thickness = 2.5, Color = C.White, Parent = cres })
+            local FK = NumberSequenceKeypoint.new
+            local CRES_ARC = NumberSequence.new({ FK(0, 1), FK(0.6, 1), FK(0.8, 0), FK(1, 0) }) -- ด้านขวาของวงทึบ = เสี้ยว
+            local CRES_FULL = NumberSequence.new(0)
+            local cresG = new("UIGradient", { Transparency = CRES_ARC, Parent = cresS })
+            local core = new("Frame", { Size = UDim2.fromOffset(SZ - 18, SZ - 18), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), BackgroundColor3 = C.Bg, Parent = fb }, { corner(SZ), stroke(C.Bg, 0, 2) })
+            local xl = text({ Text = "X", W = "bold", TextSize = 20, TextXAlignment = Enum.TextXAlignment.Center, Size = UDim2.fromScale(1, 1), ZIndex = 2, Parent = core })
             do
                 local img = new("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ImageTransparency = 1, ScaleType = Enum.ScaleType.Fit, ZIndex = 3, Parent = core }, { corner(SZ) })
                 TXF.logoImage(img, function(im)
@@ -2659,8 +2592,6 @@ do
                     tween(im, 0.35, { ImageTransparency = 0 })
                 end)
             end
-            local dot = new("Frame", { Size = UDim2.fromOffset(12, 12), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -2, 0, 2), BackgroundColor3 = C.Green, BorderSizePixel = 0, ZIndex = 6, Parent = fb },
-                { corner(6), stroke(C.Bg, 0, 2) })
             local hit = new("TextButton", { Text = "", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 10, Parent = fb })
 
             local function vpClamp(x, y)
@@ -2682,10 +2613,9 @@ do
             local function wake()
                 idleTok += 1
                 local my = idleTok
-                tween(core, 0.15, { BackgroundTransparency = coreG.Enabled and 0 or 1 })
-                tween(ringS, 0.15, { Transparency = 0 })
+                tween(cresS, 0.15, { Transparency = 0 })
                 task.delay(3.2, function()
-                    if my == idleTok and not dragging and not W._destroyed then tween(ringS, 0.5, { Transparency = 0.55 }) end
+                    if my == idleTok and not dragging and not W._destroyed then tween(cresS, 0.5, { Transparency = 0.45 }) end
                 end)
             end
             wake()
@@ -2724,12 +2654,18 @@ do
                     wake()
                 end
             end)
-            -- จุดเขียว = หน้าต่างเปิดอยู่ · ไล่สีวงแหวนหมุน · เส้นขอบหน้าต่างหมุนช้า ๆ
+            -- หน้าปัดหมุนช้า · เสี้ยวหมุนสวน (เร็วตอนปิดหน้าต่าง) · สถานะเปลี่ยน = เสี้ยว↔วงเต็ม + เด้ง
+            local lastOn
             conn(RS.Heartbeat, function(dt)
-                ringG.Rotation = (ringG.Rotation + dt * 120) % 360
-                if W._visible then borderGrad.Rotation = (borderGrad.Rotation + dt * 18) % 360 end
-                local want = W._visible and C.Green or C.Sub
-                if dot.BackgroundColor3 ~= want then dot.BackgroundColor3 = want end
+                bezel.Rotation = (bezel.Rotation + dt * 20) % 360
+                cresG.Rotation = (cresG.Rotation - dt * (W._visible and 40 or 110)) % 360
+                local want = W._visible == true
+                if want ~= lastOn then
+                    lastOn = want
+                    cresG.Transparency = want and CRES_FULL or CRES_ARC
+                    fscale.Scale = 1.12
+                    tween(fscale, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
+                end
             end)
             function W:SetFloatVisible(b) fb.Visible = b == true end
         end
@@ -9180,13 +9116,7 @@ TXBoot.set(0.93, "ตั้งค่า & ธีม ...")
 -- ===== Preferences =====
 if window._mac then
     local secTheme = T.prefs:Section({ Name = "ธีม UI", Side = "Right", Icon = "palette" })
-    local names = {}
-    for _, th in ipairs(AstraUI.Themes or {}) do names[#names + 1] = th.Name end
-    secTheme:Dropdown({ Id = "ui-theme", Name = "โทนสี", Options = names, Default = window._theme and window._theme.Name or names[1],
-        Callback = function(c)
-            window:SetTheme(c)
-            pcall(function() if probeFs() == "folder" then writefile(FOLDER .. "/ui_theme.txt", c) end end)
-        end })
+    secTheme:Paragraph({ Title = "ธีม: Eclipse (ขาวดำ)", Content = "v42 ใช้ธีมเดียวตามที่เลือกไว้ · ธีมสีเดิม 7 แบบถูกตัดออก" })
     secTheme:Paragraph({ Title = "เคล็ดลับ", Content = "ปุ่มลอย: แตะ = เปิด/ปิดหน้าต่าง · ลาก = ย้าย (ดูดขอบซ้าย/ขวา) · ไฟแดง = ซ่อน · ไฟเหลือง = ย่อเหลือแถบหัว · ไฟเขียว = ขยายเต็มจอ · ลากมุมขวาล่างเพื่อย่อ/ขยายอิสระ · แตะหัวการ์ดเพื่อพับ/กาง · แตะชื่อปุ่มที่มี ⓘ เพื่อดูคำอธิบาย" })
     local secWin = T.prefs:Section({ Name = "หน้าต่าง & ปุ่มลอย", Side = "Right", Icon = "settings" })
     secWin:Slider({ Id = "ui-zoom", Name = "ขนาดตัวหน้าต่าง (ซูม)", Min = 0.6, Max = 1.5, Step = 0.05, Default = window:GetLayout().user or 1, Callback = function(v) window:SetUserScale(v) end })
