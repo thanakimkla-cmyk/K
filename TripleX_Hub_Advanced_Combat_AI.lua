@@ -2229,8 +2229,12 @@ local function TXCore(ctx)
         local n = AF.heightN or { high = 0, body = 0, low = 0 }
         local tgt = AF.tgt
         local g = tgt and X.scanTarget(tgt)
-        return ("ท่าที่ออกแล้ว: หัว %d · ลำตัว %d · ขา %d\nหลอดเป้าตอนนี้: %s"):format(n.high or 0, n.body or 0, n.low or 0,
-            g and ("หัว %.0f%% ตัว %.0f%% ขา %.0f%%"):format(g.head * 100, g.body * 100, g.legs * 100) or "Unknown")
+        local d = {}
+        for name, o in pairs(AF.dmgObs or {}) do
+            d[#d + 1] = ("%s %.2f (%d ครั้ง · ตัวคูณ %s)"):format(name, o.sum / math.max(1, o.n), o.n, AF.multSeen and AF.multSeen[name] or "-")
+        end
+        return ("ท่าที่ออกแล้ว: หัว %d · ลำตัว %d · ขา %d · เลี่ยงการ์ด %d ครั้ง\nหลอดเป้าตอนนี้: %s\nดาเมจจริงต่อครั้ง (แมตช์นี้): %s"):format(n.high or 0, n.body or 0, n.low or 0, AF.guardSwap or 0,
+            g and ("หัว %.0f%% ตัว %.0f%% ขา %.0f%%"):format(g.head * 100, g.body * 100, g.legs * 100) or "Unknown", #d > 0 and table.concat(d, " · ") or "ยังไม่มี")
     end
 
     ----------------------------------------------------------------
@@ -2336,6 +2340,11 @@ local function TXCore(ctx)
     sld(a4, "cic-spread-h", "น้ำหนักหัว", nil, 0, 1, 0.05, function() return cb.spreadHead end, function(v) cb.spreadHead = v end)
     sld(a4, "cic-spread-b", "น้ำหนักลำตัว", nil, 0, 1, 0.05, function() return cb.spreadBody end, function(v) cb.spreadBody = v end)
     sld(a4, "cic-spread-l", "น้ำหนักขา (เตะเท่านั้น)", nil, 0, 1, 0.05, function() return cb.spreadLeg end, function(v) cb.spreadLeg = v end)
+    tog(a4, "cic-dmg-pick", "เลือกท่าตามดาเมจจริง (ลด Jab ซ้ำ)", "Cross/Swing/อัปเปอร์ได้น้ำหนักมากกว่า Jab ตามดาเมจที่วัดได้", function() return cb.dmgPick end, function(v) cb.dmgPick = v end)
+    sld(a4, "cic-jab-mul", "ตัวคูณน้ำหนัก Jab", "เมื่อมีท่าอื่นที่ถึง · ต่ำ = Jab น้อยลง", 0.1, 1, 0.05, function() return cb.jabMul end, function(v) cb.jabMul = v end)
+    tog(a4, "cic-noguard", "ไม่ตีใส่การ์ด", "เป้ากันสูง → เตะขา/ต่อยลำตัว · กันต่ำ → หัว", function() return cb.noGuardHit end, function(v) cb.noGuardHit = v end)
+    sld(a4, "cic-sweet", "ตัวคูณท่าระยะปลาย (แรงสุด)", nil, 1, 3, 0.1, function() return cb.sweetMul end, function(v) cb.sweetMul = v end)
+    tog(a4, "cic-kickchain", "เน้นเตะติดกัน (สมมติฐาน)", "ตัวคูณใน HitFx ดูเหมือนขึ้นตอนเตะต่อเนื่อง · ยังไม่ยืนยัน", function() return cb.kickChain end, function(v) cb.kickChain = v end)
     para(a4, "การกระจาย", TXT.spread)
 
     -- Survival
@@ -5480,7 +5489,12 @@ cb = {
     kickShare = 0.55,      -- โอกาสเลือกเตะเมื่อทั้งหมัดและเตะถึง (v44: 0.4 → 0.55 เตะบ่อยขึ้น · uncalibrated)
     highKick = 0.5,        -- สัดส่วนเตะสูง (ไม่กดตัวปรับ = เตะหัว) · ใช้ถ่วงน้ำหนักชุดคอมโบที่มีเตะสูง
     -- v44: กระจายดาเมจทุกหลอด (หัว/ลำตัว/ขา) · เดิม headFocus 0.9 + remHeadAll ทำให้ลดแต่หลอดหัว
-    spread = true, spreadHead = 0.4, spreadBody = 0.35, spreadLeg = 0.25, -- น้ำหนักตั้งต้นของแต่ละหลอด (ถ่วงด้วยพลังที่เหลือของหลอดนั้นจริง · uncalibrated)
+    spread = true, spreadHead = 0.45, spreadBody = 0.15, spreadLeg = 0.4, -- v44c: ลำตัวเบาสุด (Spy 2026-11-27: ดาเมจต่อครั้ง ลำตัว ~0.19 · หัว 0.38-0.73 · ขา 0.53-0.61) · ถ่วงด้วยพลังที่เหลือของหลอด · uncalibrated
+    dmgPick = true,        -- v44c: เลือกท่าตามดาเมจจริงต่อครั้ง (ค่าตั้งต้นจาก Spy + ค่าที่วัดได้ระหว่างแมตช์) · ลด Jab ซ้ำ
+    jabMul = 0.6,          -- v44c: ตัวคูณน้ำหนัก Jab เมื่อมีท่าอื่นที่ถึง (Jab = 59% ของ Strike ใน Spy · ดาเมจครึ่งหนึ่งของ Cross)
+    noGuardHit = true,     -- v44c: ไม่ตีใส่การ์ด: เป้ากันสูง → เตะขา/ต่อยลำตัว (อัปเปอร์ผ่านการ์ดสูงได้ ไม่เปลี่ยน) · กันต่ำ → หัว
+    sweetMul = 2.0,        -- v44c: ตัวคูณท่าที่อยู่ระยะปลายท่า (แรงจริงมาจากความเร็วแขน/ขาตอนกระทบ) เดิม 1.5
+    kickChain = true, kickChainMul = 1.4, -- v44c: สมมติฐาน (ยังไม่ยืนยัน): ตัวคูณใน HitFx ของเตะศัตรูขึ้น 1.3 → 1.69 → 1.755 ตอนเตะต่อเนื่อง → ให้น้ำหนักชุดที่มีเตะติดกัน
     smartRetreat = true, retreatMargin = 1.0, retreatMax = 0.9, -- v44: ถอยให้พ้นระยะท่าศัตรู (reach + ก้าว + margin stud) · เวลาถอยสูงสุดกี่วิ (uncalibrated)
     dodgeAll = true,       -- v44: หลบ/ถอยทุกชนิดท่า (เตะต่ำก็หลบ) · หลบไม่ได้ (คูลดาวน์/สตามินา) → ถอยพ้นระยะ + กัน
     walkOn = true, footwork = true, walkMin = 1.2, walkMax = 3.5, -- v44: สุ่มสไตล์การเดินตามสถานการณ์ · footwork = ขยับข้างระหว่างรอท่าถัดไป
@@ -6771,6 +6785,37 @@ end
 --   ส่วนอัปเปอร์ / ฮุกบนพื้นเข้าหัวสะอาดและเป็นท่าที่น็อก · ตัวคูณทั้งหมด uncalibrated
 --   ลืมของเก่าทีละนิด (×0.97 ต่อครั้ง) ให้ตามคู่ชกคนปัจจุบัน
 AF.off = AF.off or {}
+-- v44c: ดาเมจจริงต่อครั้งของเรา (HitFx a[9] ตอนไม่โดนแขนขวาง/ไม่ถูกลดแรง) · ค่าตั้งต้นจาก Spy 2026-11-27 (ดาเมจเฉลี่ยเมื่อเข้าเต็ม):
+--   ของเรา: Jab 0.38 (n=9) · Cross 0.73 (n=2) · RightSwing 0.56 (n=2) · LeftSwing 0.24 (n=3)
+--   วัดจากท่าของศัตรู (ท่าเดียวกันในเกมเดียวกัน): LeftUppercut เข้าหัว 0.54 (n=14) · RightUppercut 0.63 (n=1) · LeadRound/RearRound เข้าขา 0.53-0.61 (n=12)
+--   ท่าที่ไม่อยู่ในตาราง = ไม่ถ่วง (ใช้ค่าเกมแบบเดิม) · ค่าที่วัดได้ในแมตช์เฉลี่ยรวมกับค่าตั้งต้น (น้ำหนักค่าตั้งต้น = 2 ครั้ง)
+X.DMG_PRIOR = { Jab = 0.38, Cross = 0.73, RightSwing = 0.56, LeftSwing = 0.24, LeftUppercut = 0.54, RightUppercut = 0.6, LeadRound = 0.55, RearRound = 0.58 }
+AF.dmgObs = AF.dmgObs or {}
+function X.avgDmg(name)
+    local p, o = X.DMG_PRIOR[name], AF.dmgObs[name]
+    if o and o.n > 0 then
+        if p then return (p * 2 + o.sum) / (2 + o.n) end
+        if o.n >= 2 then return o.sum / o.n end
+    end
+    return p
+end
+function X.noteHit(ls, a)
+    if type(ls.name) ~= "string" then return end
+    local dmg, inter, red = a[9], a[3] == true, a[8] == true
+    if not inter and not red and type(dmg) == "number" and dmg == dmg then
+        local o = AF.dmgObs[ls.name] or { n = 0, sum = 0 }
+        o.n += 1
+        o.sum += dmg
+        AF.dmgObs[ls.name] = o
+    end
+    AF.multSeen = AF.multSeen or {}
+    AF.multSeen[ls.name] = ("%s/%s"):format(tostring(a[14]), tostring(a[15]))
+    if X.coreLog then
+        pcall(X.coreLog, ("ตีเข้า %s → %s dmg %s แรงจริง %s ตัวคูณ %s/%s%s"):format(ls.name, tostring(a[7]), tostring(dmg), tostring(a[2]),
+            tostring(a[14]), tostring(a[15]), inter and " (แขนขวาง)" or red and " (ถูกลดแรง/การ์ด)" or ""))
+    end
+end
+
 function X.offScore(name, res, kd, pow)
     if type(name) ~= "string" then return end
     for _, s in pairs(AF.off) do
@@ -6970,6 +7015,7 @@ local function onHitFx(...)
         if ls0 and not ls0.res and ls0.tgt == a[5] and os.clock() - ls0.t < 1.2 then
             ls0.res = a[3] == true and "inter" or (a[8] == true and "red" or "clean")
             if X.v33OurHit then pcall(X.v33OurHit, ls0) end
+            if X.noteHit then pcall(X.noteHit, ls0, a) end -- v44c: ดาเมจจริงต่อท่า + ตัวคูณใน HitFx
             X.offScore(ls0.name, ls0.res, a[6] == true, a[2])
         end
         cb.hit.total += 1
@@ -7691,7 +7737,13 @@ function X.choose(rows, prefer, fast, sf)
         if r.M.FreeRepeats then cost = cost * 0.6 end -- Jab: FreeRepeats = 2
         local w = (r.M.Damage or r.M.KO or 0.5) / cost
         if r.M.Signature then w = w * 1.5 end
-        if r.sweet then w = w * 1.5 end -- v12: ระยะปลายท่า = แรงสุด
+        if r.sweet then w = w * (cb.sweetMul or 1.5) end -- v12: ระยะปลายท่า = แรงสุด (v44c: ตัวคูณปรับได้ ค่าเริ่ม 2.0)
+        -- v44c (1): ดาเมจจริงต่อครั้งของท่านี้ · Jab ซ้ำได้น้ำหนักลดลงเมื่อมีท่าอื่นที่ถึง
+        if cb.dmgPick then
+            local d = X.avgDmg(r.name)
+            if d then w = w * (0.3 + d * 2) end
+            if r.name == "Jab" and #pool > 1 then w = w * (cb.jabMul or 0.6) end
+        end
         w = w * X.offFactor(r.name) -- v20: ผลจริงของท่านี้ในแมตช์นี้
         -- v25: สลับท่า · ใช้ท่านี้ไปกี่ครั้งใน 8 ท่าล่าสุด (Spy: Jab 95 จาก 117 ท่า) → น้ำหนักลดลง
         if cb.variety and AF.useHist then
@@ -7923,6 +7975,18 @@ function X.execute(C, pick, tgt, part, root)
             height = "body"
         end
     end
+    -- v44c (2): ไม่ตีใส่การ์ด · Spy 2026-11-27: เตะหัวตอนเป้ายกการ์ด = ดาเมจ 0 · เตะลำตัวโดนลดเหลือ 0.15
+    --   กันสูง → เตะไปขา / หมัดตรง-ฮุกไปลำตัว (อัปเปอร์ผ่านการ์ดสูงได้ = คงเดิม) · กันต่ำ → หัว · การ์ดแตก/มึน = ไม่ต้องเปลี่ยน
+    if cb.noGuardHit and g and g.blocking and not g.broken and not g.rocked and not pick.sig and not AF.clinching then
+        local old = height
+        if not g.low then
+            if pick.kind == "kick" and (height == nil or height == "high" or height == "body") then height = "low"
+            elseif (pick.kind == "straight" or pick.kind == "hook") and (height == nil or height == "high") then height = "body" end
+        elseif pick.kind == "kick" or pick.kind == "straight" or pick.kind == "hook" or pick.kind == "uppercut" then
+            height = pick.kind == "kick" and "high" or nil
+        end
+        if old ~= height then AF.guardSwap = (AF.guardSwap or 0) + 1 end
+    end
     AF.wantHead = pick.kind ~= "teep" and pick.kind ~= "knee" and (height == nil or height == "high")
     if height == "low" then
         aim = X.legPart(tgt, root) or tgt:FindFirstChild("LowerTorso") or part
@@ -8056,6 +8120,10 @@ local COMBOS = {
     { { n = "Jab" }, { n = "Jab" }, { n = "LeadRound", h = "low" }, { n = "RearRound", h = "high" } },
     { { n = "RearRound", h = "low" }, { n = "LeadRound", h = "high" } },
     { { n = "LeadRound", h = "body" }, { n = "RearRound", h = "high" } },
+    -- v44c (5): เตะติดกัน (ทดสอบสมมติฐานโบนัสเตะต่อเนื่อง · ดูตัวคูณที่ได้จริงใน Debug Console)
+    { { n = "LeadRound", h = "low" }, { n = "RearRound", h = "low" }, { n = "LeadRound", h = "high" } },
+    { { n = "Cross" }, { n = "LeadRound", h = "low" }, { n = "RearRound", h = "low" } },
+    { { n = "RearRound", h = "low" }, { n = "LeadRound", h = "low" }, { n = "Cross" } },
 }
 
 function X.rowByName(rows, n)
@@ -8085,6 +8153,19 @@ function X.startCombo(rows, me)
             if X.comboWeight then local okW, m = pcall(X.comboWeight, c) if okW and type(m) == "number" then w = w * m end end -- v44: Adaptive Combo (Core)
             if c == AF.lastCombo then w = w * 0.15 end -- v21: สลับชุด ไม่ออกชุดเดิมซ้ำติดกัน
             for _, st in ipairs(c) do w = w * math.sqrt(X.offFactor(st.n)) end -- ชุดที่ท่าในชุดเข้าบ่อยได้น้ำหนักมากขึ้น
+            if cb.dmgPick then -- v44c (1): ชุดที่ดาเมจเฉลี่ยต่อท่าสูงได้น้ำหนักมาก (ชุดขึ้นด้วย Jab ล้วนได้น้อยลง)
+                local sd, k = 0, 0
+                for _, st in ipairs(c) do local d = X.avgDmg(st.n) if d then sd += d k += 1 end end
+                if k > 0 then w = w * (0.3 + (sd / k) * 2) end
+            end
+            if cb.kickChain then -- v44c (5): มีเตะติดกัน ≥ 2 ท่า (สมมติฐานโบนัสเตะต่อเนื่อง)
+                local run, best = 0, 0
+                for _, st in ipairs(c) do
+                    local r2 = X.rowByName(rows, st.n)
+                    if r2 and r2.kind == "kick" then run += 1 if run > best then best = run end else run = 0 end
+                end
+                if best >= 2 then w = w * (cb.kickChainMul or 1.4) end
+            end
             cand[#cand + 1], ws[#ws + 1] = c, w
             total += w
         end
